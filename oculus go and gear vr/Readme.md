@@ -1,31 +1,63 @@
-Quick Message:
---------------
+# Oculus Go and Gear VR actions
 
-Thanks for checking out my custom actions for Oculus Go and Gear VR :)
+These custom PlayMaker actions were originally developed for Oculus Go and Samsung Gear VR. They use legacy Oculus controller and headset APIs. They are retained to help maintain older Unity projects; they have not been tested against current Unity, PlayMaker or Meta XR/OpenXR releases.
 
-These actions are versatile and can allow many possibilities of control for your Oculus Go and Samsung Gear VR projects. I will be adding more actions to this list as needs arise, please keep checking the forum post for updates.
+## Requirements
 
-Please reach me on the Playmaker forums (HendrikB) if you have any suggestions or need help with these actions.
+- An existing Unity project configured for the target legacy headset.
+- A compatible version of PlayMaker.
+- The legacy Oculus Unity Utilities / Oculus Integration package that provides `OVRInput` and `OVRManager`.
+- A headset and controller for on-device validation.
 
-Usage:
-------
+Use SDK versions already known to work with your project. Meta [ended Gear VR development support in newer SDK releases](https://developers.meta.com/vr/blog/gear-vr-app-development-no-longer-supported-from-sdk-suite-142-and-future-versions/). Its historical [Gear VR controller documentation](https://developers.meta.com/vr/blog/developing-for-the-gear-vr-controller/) explains the original input API. The current [legacy Integration import guidance](https://developers.meta.com/vr/documentation/unity/unity-import/) is useful for context, but does not guarantee compatibility with these older devices. Do not import the latest SDK into a working legacy project solely for these actions.
 
-The custom actions will show in the "Input" category in your Playmaker actions list.
-These steps below will work for installing / using any of my Playmaker Oculus Go actions:
+## Installation
 
-1. Install Playmaker (of course!)
-2. Download and import the Oculus Unity Utilities package available here: https://developer.oculus.com/downloads/package/oculus-utilities-for-unity-5/ into your Unity project.
-3. Add the OVRManager.cs script into any empty GameObject in your scene (you need OVRManager.cs in your scene to use these actions). The OVRManager.cs script is included in the Oculus Utilities package in Step 2 above.
-4. Download my action and add it to your project's assets folder, or a sub-folder in your assets folder, anywhere you want.
- 4.1. If you're new to Github, the best way to get the actual code for the script is to click on the script name on the Github page, then when the page loads, click on the RAW button to get the actual code pre-formatted on the page. Right-click anywhere on that page, and select "Save as", and save the script to your computer. Then simply drag it into your Unity project.
- 4.2. Alternatively you can download all my actions in a Zip file by going to the root of my Github repo (https://github.com/HendrikZA/general-playmaker), and then just click on the "Clone or download" button, and select to download ZIP. Then just drag them into your project.
-5. You're all set. You can find the newly added action/s in your Input category in the Action Browser. Just add the action to an FSM and use as you want.
+1. Back up the existing Unity project or make a separate test copy.
+2. Import compatible PlayMaker and Oculus SDK versions into that project.
+3. Ensure the scene contains an enabled `OVRManager` component. If the project's existing camera rig already has one, use that rather than adding another.
+4. Use **Code → Download ZIP** on the [repository](https://github.com/HendrikZA/general-playmaker), extract it, and copy the required `.cs` files into an `Assets/` subfolder in Unity. Alternatively, open an individual script on GitHub and download its raw file.
+5. Wait for Unity to compile and check the Console for errors. Open a PlayMaker FSM and look in the **Input** category of the [Action Browser](https://docs.hutonggames.com/actions/action-browser/).
+6. Add the desired action, configure its event or variable fields and connect any events to FSM transitions. Test on the intended headset/controller.
 
-Quick Note on "OculusGoButtonDown.cs":
--------------------------------------
-OculusGoButtonDown.cs was the first script I wrote for Oculus Go and Gear VR, and contains many things in one action. However, I decided to split off each section of that action into smaller actions. I'd recommend using the smaller actions for your needs, but if you prefer one large one action then go ahead and use OculusGoButtonDown.cs :)
+## Action reference
 
-Contact:
--------
+| Script | Purpose |
+| --- | --- |
+| [OculusGoBackButton.cs](OculusGoBackButton.cs) | Back-button press event |
+| [OculusGoTriggerButton.cs](OculusGoTriggerButton.cs) | Trigger press and release events |
+| [OculusGoDpadButton.cs](OculusGoDpadButton.cs) | Touchpad button press and release |
+| [OculusGoDpadDirection.cs](OculusGoDpadDirection.cs) | Directional touchpad presses, including diagonals, with configurable thresholds |
+| [OculusGoDpadSwipes.cs](OculusGoDpadSwipes.cs) | Directional swipe events using the Oculus D-pad inputs |
+| [OculusGoCapacitiveTouch.cs](OculusGoCapacitiveTouch.cs) | Touchpad axis and directional touch events |
+| [OculusGoHMDStatus.cs](OculusGoHMDStatus.cs) | Headset mounted/unmounted events and presence variable |
+| [OculusGoInputSource.cs](OculusGoInputSource.cs) | Left/right tracked remote or headset-only input detection |
+| [OculusGoPhysics.cs](OculusGoPhysics.cs) | Controller rotation, position, velocity and acceleration values reported by the SDK |
+| [OculusGoRotationAndDirection.cs](OculusGoRotationAndDirection.cs) | Rotation and pointing-direction events with configurable thresholds |
+| [OculusGoButtonDown.cs](OculusGoButtonDown.cs) | Original combined controller action |
 
-Feel free to contact me on the Playmaker forums if you need any help (HendrikB)
+The original combined action remains available for existing projects. Prefer individual actions for new FSMs so that you only configure the events and variables you need. The Oculus Go and Gear VR remotes are three-degrees-of-freedom controllers; SDK position values do not establish full positional tracking.
+
+## Example: react to the trigger
+
+- Add an FSM with a state called **Wait for trigger**.
+- Add `OculusGoTriggerButton` from the Input category.
+- Create an FSM event such as `TRIGGER_PRESSED` and assign it to the action's trigger-press field.
+- Connect that event to a second state, such as **Interact**, and configure the second state's behaviour.
+- Run the scene on the target headset and confirm the transition occurs when the trigger is pressed.
+
+## Troubleshooting
+
+- If `OVRInput` or `OVRManager` is missing, check that the compatible Oculus SDK is imported.
+- If PlayMaker types such as `FsmStateAction` are missing, check that PlayMaker is installed and compiles.
+- If the custom actions do not appear, resolve Unity Console compilation errors first and look under Input.
+- If events do not fire, check that the headset/controller is active, the scene has an enabled `OVRManager`, the event fields are assigned, and the FSM is in the expected state.
+- For touchpad directions, verify the axis values observed on your specific device before adjusting sensitivity thresholds.
+
+These steps are a documentation aid, not a new hardware compatibility or runtime test.
+
+## Contact and license
+
+Feedback and questions: the PlayMaker forums (HendrikB), or the [repository's issue tracker](https://github.com/HendrikZA/general-playmaker/issues). Include the versions, hardware and steps needed to reproduce the problem.
+
+The original custom actions are distributed under the [MIT license](LICENSE).
