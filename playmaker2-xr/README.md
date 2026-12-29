@@ -1,6 +1,6 @@
 # Kitawolf PlayMaker XR Actions
 
-**Experimental source preview.** New actions for PlayMaker **2** using Unity's Input System XR controller layout and Unity XR's device haptic API, with OpenXR as the intended runtime. This folder is separate from the original [Oculus Go / Gear VR actions](../oculus%20go%20and%20gear%20vr/Readme.md). It is not a replacement for those projects, a complete Unity project, or a Unity Asset Store release.
+**Experimental source preview.** New actions for PlayMaker **2** using Unity's Input System XR controller layout and Unity XR's device haptic API, with OpenXR as the intended runtime. The maintainer does not currently have a PlayMaker 2 licence for integration testing. The actions were implemented against the documented PlayMaker 2 API and passed offline checks; they are expected to be a useful starting point, but Unity import/compile and headset compatibility are not verified. This folder is separate from the original [Oculus Go / Gear VR actions](../oculus%20go%20and%20gear%20vr/Readme.md). It is not a replacement for those projects, a complete Unity project, or a Unity Asset Store release.
 
 ## Compatibility targets
 
