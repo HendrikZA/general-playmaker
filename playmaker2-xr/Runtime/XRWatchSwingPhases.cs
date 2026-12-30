@@ -9,13 +9,13 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Watch a stroke along a tracking-space axis. Remain in this state through the stroke.")]
     public sealed class XRWatchSwingPhases : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Tracked controller")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
 
-        [SerializeField, BaseType(typeof(XRStrokeDirection)), DefaultValue("Forward")]
+        [SerializeField, BaseType(typeof(XRStrokeDirection)), DefaultValue(XRStrokeDirection.Forward)]
         [Tooltip("Positive stroke direction in tracking space")]
-        private EnumVar _direction;
+        private EnumVar _direction = new EnumVar(typeof(XRStrokeDirection));
 
         [SerializeField, DefaultValue(0.15f)]
         [Tooltip("Metres behind the starting position")]

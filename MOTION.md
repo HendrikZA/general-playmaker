@@ -1,6 +1,6 @@
 # Four motion examples for PlayMaker XR
 
-Choose [PlayMaker 1](playmaker1-xr/README.md) or [PlayMaker 2](playmaker2-xr/README.md) and install only that pack’s Runtime folder. Add the actions from **Kitawolf / XR**. The recipes below use PM1 field names. PM2 uses the same names with a leading underscore in source, for example `_contact`. Its editor integration is experimental.
+Choose [PlayMaker 1](playmaker1-xr/README.md) or [PlayMaker 2](playmaker2-xr/README.md) and install only that pack’s Runtime folder. Search for the action name under **Kitawolf / XR** in PM1 or **KitawolfXR** in PM2. The recipes below use PM1 field names. PM2 uses the same names with a leading underscore in source, for example `_contact`.
 
 Create the events and output variables before pressing Play. Use one tracking space for both hands and the ball, in metres. Right is +X, Up is +Y and Forward is +Z, relative to that space. These axes do not follow the player’s gaze. Choose the player’s actual hand and adjust for your game’s orientation. Use small, comfortable gestures with clear space. Never strike controllers together.
 
@@ -49,6 +49,6 @@ Both hands must first slow below the reset speed. A late second movement, a comp
 
 These actions require valid position and rotation for live input. Tracking loss, device or hand changes, gaps over 0.25 seconds, jumps over 0.65 m or rotations over 120° break continuity. Interrupted recordings fail. Other detectors start from a fresh baseline. Restart the listening state after recentering, changing settings or switching tracking spaces.
 
-The PM1 synthetic tests exercise the actions and FSM events. The game recipes are examples you build yourself. PM2 has offline tests only. No physical sport, Android, Meta simulator or headset validation has been performed.
+The PM1 and PM2 synthetic tests exercise the actions and FSM events. The game recipes are examples you build yourself. No physical sport, Android, Meta simulator or headset validation has been performed.
 
 For [ordinary grab and throw](https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@2.0/api/UnityEngine.XR.Interaction.Toolkit.XRGrabInteractable.html), start with Unity XR Interaction Toolkit. For [general motion statistics](https://docs.hutonggames.com/actions/transform-actions/tracking-actions/), see PlayMaker’s transform tracking actions. Unity explains [why sweep-based CCD misses rotation](https://docs.unity.cn/6000.3/Documentation/Manual/sweep-based-ccd.html). For broader gesture recognition, see projects such as [VR Infinite Gesture](https://github.com/edwonedwon/VR-Infinite-Gesture). None of these are bundled here.

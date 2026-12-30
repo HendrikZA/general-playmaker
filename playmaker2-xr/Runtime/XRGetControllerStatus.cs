@@ -10,9 +10,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Read connection and positional/rotational tracking status for one XR controller.")]
     public sealed class XRGetControllerStatus : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Controller to observe.")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
         [SerializeField, WriteOnly, Tooltip("A matching, enabled controller is present.")]
         private BoolRef _connected;
         [SerializeField, WriteOnly, Tooltip("The runtime reports position tracking.")]

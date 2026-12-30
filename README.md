@@ -1,7 +1,7 @@
 # PlayMaker actions for Unity XR
 
 [![PlayMaker 1 Unity-tested preview](https://img.shields.io/badge/PlayMaker_1-Unity--tested_preview-286746)](playmaker1-xr/README.md#verification)
-[![PlayMaker 2 experimental](https://img.shields.io/badge/PlayMaker_2-experimental-9b5300)](playmaker2-xr/README.md#verification)
+[![PlayMaker 2 Unity-tested preview](https://img.shields.io/badge/PlayMaker_2-Unity--tested_preview-286746)](playmaker2-xr/README.md#verification)
 ![10 actions per pack](https://img.shields.io/badge/actions_per_pack-10-3569a8)
 ![Quest hardware unverified](https://img.shields.io/badge/Quest_hardware-unverified-565c65)
 
@@ -18,7 +18,7 @@ Build controller-driven finite state machines in Unity with ten free, MIT-licens
 | Project | Copy into your project's Assets folder | Test evidence |
 | --- | --- | --- |
 | [PlayMaker 1](playmaker1-xr/README.md) | [playmaker1-xr/Runtime](playmaker1-xr/Runtime/) | Unity 6000.7.1f1 with PlayMaker 1.9.12f1. All ten actions compiled and registered. Synthetic Play Mode tests and 82 offline assertions passed. |
-| [PlayMaker 2](playmaker2-xr/README.md) | [playmaker2-xr/Runtime](playmaker2-xr/Runtime/) | Experimental implementation based on documented APIs. 76 offline assertions passed. No licensed PlayMaker 2 editor test. |
+| [PlayMaker 2](playmaker2-xr/README.md) | [playmaker2-xr/Runtime](playmaker2-xr/Runtime/) | Unity 6000.7.1f1 with PlayMaker 2.0.4f1. All ten actions compiled and registered. Synthetic Play Mode tests and 90 offline assertions passed. |
 | [Oculus Go and Gear VR](oculus%20go%20and%20gear%20vr/Readme.md) | Select the original scripts using the legacy guide | 11 preserved actions for older projects. |
 
 Start with a fresh project and the matching licensed PlayMaker version. **Copy only one modern Runtime folder.** Leave the offline test doubles, other PlayMaker version and legacy scripts outside the project. The guides cover setup, example FSMs, local test commands and device checks.
@@ -31,7 +31,7 @@ Neither preview has been validated with Meta XR Simulator, a live Quest OpenXR r
 
 ## First FSMs
 
-Try the [four controller examples](playmaker1-xr/README.md#four-quick-controller-examples) for a status light, moving marker, speed indicator and haptic fallback. Then wire a tennis swing or pause on tracking loss using the [PM1 walkthroughs](playmaker1-xr/README.md#two-event-examples) or the [experimental PM2 walkthroughs](playmaker2-xr/README.md#try-a-tennis-swing). PM2 has only been tested against API doubles.
+Try the [four controller examples](playmaker1-xr/README.md#four-quick-controller-examples) for a status light, moving marker, speed indicator and haptic fallback. Then wire a tennis swing or pause on tracking loss using the [PM1 walkthroughs](playmaker1-xr/README.md#two-event-examples) or the [PM2 walkthroughs](playmaker2-xr/README.md#try-a-tennis-swing).
 
 ## Legacy compatibility
 

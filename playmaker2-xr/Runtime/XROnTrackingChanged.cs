@@ -10,9 +10,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Send an event when a controller gains or loses full pose tracking.")]
     public sealed class XROnTrackingChanged : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Controller to observe.")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
         [SerializeField, Tooltip("Event sent when position and rotation tracking return.")]
         private EventRef _acquired;
         [SerializeField, Tooltip("Event sent when either position or rotation tracking is lost.")]

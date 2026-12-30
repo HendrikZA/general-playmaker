@@ -9,9 +9,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Request one bounded controller vibration using the XR device haptic capability.")]
     public sealed class XRSendHapticPulse : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Controller to vibrate.")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
         [SerializeField, DefaultValue(0.5f), VarRange(0, 1), Tooltip("Normalized amplitude, clamped to 0–1.")]
         private FloatVar _amplitude;
         [SerializeField, DefaultValue(0.1f), VarRange(0, 2), Tooltip("Requested pulse in seconds, capped at 2.")]

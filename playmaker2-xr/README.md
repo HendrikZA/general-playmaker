@@ -1,12 +1,12 @@
 # Kitawolf PlayMaker 2 XR Actions
 
-**Experimental preview for PlayMaker 2.** These ten actions use the documented PlayMaker 2 APIs and Unity XR controller inputs. Only offline tests against API doubles have run. Unity compilation, editor discovery, serialization, OpenXR and headset behavior remain unverified for this version. PlayMaker 1 test results apply only to the separate PM1 implementation.
+**Unity-tested preview for PlayMaker 2.** All ten actions were tested with synthetic controller input in Unity. A live OpenXR runtime, Meta XR Simulator, Quest headsets, Android builds and physical vibration remain unverified.
 
 ## Compatibility targets
 
 | Target | Intended support | Verification status |
 | --- | --- | --- |
-| PlayMaker 2.0.4f1, Unity 6.3 LTS, compatible Input System and OpenXR packages | New action APIs and XR controller data | Documented API shapes and deterministic tests against test doubles only; actual editor compile/import outstanding |
+| PlayMaker 2.0.4f1, Unity 6000.7.1f1, Input System 6.7.0, OpenXR 1.19.1 | New action APIs and XR controller data | Licensed Windows editor, scene reload and synthetic Play Mode checks passed |
 | Quest 3 / 3S | Primary target using a supported OpenXR controller profile | Headset tests outstanding |
 | Quest 2 / Quest Pro | Compatibility target on a supported SDK/OS combination | Headset tests outstanding |
 | Original Quest | Legacy-only; not a supported modern target | No test or support claim |
@@ -22,7 +22,7 @@ Quest 1 is no longer a current SDK target. Meta has also announced the end of fe
 2. In Package Manager, install compatible Unity Input System and OpenXR packages. For Quest, follow [Meta's Unity XR setup](https://developers.meta.com/vr/documentation/unity/unity-xr-plugin/) and enable the proper OpenXR controller interaction profiles on the intended build platform. For mixed reality extensions, use the compatible Unity OpenXR: Meta package if needed.
 3. Enable the Input System under Player settings. Restart Unity if prompted. Configure an XR Origin using the Unity XR Interaction Toolkit and its Starter Assets if you need standard poses, interactions or sample controls.
 4. Copy **only the `Runtime/` folder** of this preview into `Assets/Kitawolf/PlayMakerXR/`. Do not import PlayMaker 1, the offline test doubles or the legacy Go scripts into this new project. Unity will generate asset metadata. Do not copy proprietary SDKs into a public repository.
-5. Resolve compilation errors before proceeding. The new actions should appear under **Kitawolf / XR** in the PlayMaker Action Browser. Configure the parameters and assigned FSM variables/events before entering Play Mode.
+5. Resolve compilation errors before proceeding. Search for the action name in the PlayMaker Action Browser. The PM2 category registry reports **KitawolfXR**. If updating the earlier preview, recheck the hand, direction and path mode on existing actions. Re-add any action whose enum fields are empty and reconnect its variables and events. Configure the parameters and assigned FSM variables/events before entering Play Mode.
 6. Verify on the actual target headset and controller using the checklist below. Do not advertise device support based only on the offline tests.
 
 ## Actions
@@ -46,7 +46,7 @@ All actions use PlayMaker 2's BaseAction pattern and a distinct Kitawolf namespa
 
 ### Try a tennis swing
 
-These PM2 examples follow the documented API and source fields. They have not been run in a licensed PM2 editor. Field names below match the C# source.
+The examples use the C# field names. Synthetic tests covered the actions and their events. Build and test the game interactions in your own scene.
 
 1. Create two FSM states, `Ready` and `Hit`. Add `XROnSwing` to `Ready` and set `_hand` to Right, `_triggerSpeed` to 2.5 m/s, `_resetSpeed` to 0.8 m/s and `_cooldown` to 0.3 seconds.
 2. Create a `SWING` event, assign it to `_swing` and draw the transition `Ready → SWING → Hit`. In `Hit`, flash a racket icon or increment a practice counter.
@@ -70,7 +70,9 @@ If the device-based haptic action reports false on an OpenXR runtime, use the co
 
 ## Verification
 
-The .NET 10 offline suite passed 76 deterministic assertions. It compiles the 15 runtime files against test doubles built from the documented API. No licensed PlayMaker 2 editor or headset test has run.
+The .NET 10 offline suite passed 90 assertions, including checks for all 13 typed enum defaults. A separate licensed Unity batch run exercised a stock FSM transition and checked all ten actions through the PlayMaker category registry and action factory. The saved scene reopened with 18 variable bindings and ten event assignments.
+
+Seventeen synthetic Play Mode checks using Input System controllers exercised connection, left and right poses, velocity, tracking loss and reacquisition, swing, backswing, rotation-only tool contact, paired gestures, path recording and replay without tracking. The haptic action returned false with no device. These checks did not exercise the graphical inspector or live XR hardware.
 
 Offline suite (no Unity, PlayMaker license, external NuGet packages, or GitHub Actions required):
 
@@ -82,9 +84,10 @@ Requires .NET 10 SDK. The offline suite compiles the actual source against small
 
 ### Unity and hardware acceptance checklist
 
-- [ ] In a clean PlayMaker 2 project, Unity compiles all 15 Runtime C# files without errors.
-- [ ] All ten actions are discoverable; inspector variable/event fields, defaults and collapsed summaries behave correctly.
-- [ ] Save and reload the FSM/scene; serialized assignments remain intact.
+- [x] In a clean PlayMaker 2 project, Unity compiles all 15 Runtime C# files without errors.
+- [x] All ten actions appear in the PlayMaker category registry.
+- [ ] Check the graphical Action Browser, inspector fields and collapsed summaries manually.
+- [x] Save and reload the scene and verify the FSM assignments.
 - [ ] Left/right controllers report correctly; disconnect/reconnect, tracking loss and state re-entry do not produce stale data or spurious swing events.
 - [ ] Pose is valid only with position **and** rotation tracked. Tester verifies physical handedness and local tracking origin.
 - [ ] Motion output zeroes on invalidity, gaps, device changes and app-controlled recenter. Sustained, slow, and repeated swings produce expected events without runaway repetition.

@@ -9,9 +9,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Detect entry of a rotating spherical sweet spot into a moving ball. No forces are applied.")]
     public sealed class XRToolContact : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Tracked controller")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
 
         [SerializeField]
         [Tooltip("Sweet spot in controller-local metres")]
