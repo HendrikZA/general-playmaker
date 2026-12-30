@@ -15,6 +15,13 @@ namespace Kitawolf.Yard
         public LineRenderer trace;
         public Material plinth,trim,warm,chalk;
 
+        public static readonly string[] Palette={"63EDCE","FFD06B","FF9377","7EDFFF","DCACFF","BEF37D"};
+        readonly string[] goals={"Recover tracking","Finish the stroke","Strike the ball","Clear the lane","Trace a spell","Open the gate"};
+        Color Accent(int index)
+        {
+            ColorUtility.TryParseHtmlString("#"+Palette[index],out var c);
+            return c;
+        }
         readonly string[] tips = {
             "Press T to lose the signal. Press T again to recover.",
             "Pull left, reverse, then sweep right past centre.",
@@ -57,6 +64,7 @@ namespace Kitawolf.Yard
             if(Active){Active.gameObject.SetActive(false); Destroy(Active.gameObject);}
             Station=index;
             Active=Instantiate(stations[index]);
+            trace.sharedMaterial=Active.accent;
             Active.name=Names[index]+"  /  inspect my FSM";
             pointer=new Vector3(index==2?-.48f:index==5?.48f:0,0,0);
             other=Vector3.left*.48f;
@@ -87,6 +95,7 @@ namespace Kitawolf.Yard
         void Update()
         {
             if(blocked) return;
+            Camera.main.orthographicSize=4.05f*Mathf.Max(1f,(16f/9f)/Camera.main.aspect);
             if((XRController.rightHand!=null && XRController.rightHand!=r) ||
                (XRController.leftHand!=null && XRController.leftHand!=l))
             {
@@ -185,10 +194,15 @@ namespace Kitawolf.Yard
                     trace.SetPosition(trace.positionCount-1,v);
                 }
             }
+            if(Active.ballShadow)
+            {
+                var b=Active.ball.position;
+                Active.ballShadow.position=new Vector3(b.x,.032f,b.z);
+            }
             if(state!="Success") return;
             successTime+=Time.unscaledDeltaTime;
             float t=Mathf.Clamp01(successTime);
-            if(Active.gate) Active.gate.position=new Vector3(0,.75f+2*t,2);
+            if(Active.gate) Active.gate.position=new Vector3(0,.75f+1.58f*t,2);
             if(Station==2 && Active.Read("relativeVelocity") is Vector3 velocity)
                 Active.ball.position=new Vector3(Mathf.Clamp(velocity.x*2,-2,2)*t,1.3f+4*t*(1-t)-1.06f*t*t,3*t);
             if(Station==3 && Active.Read("speed") is float speed)
@@ -209,11 +223,9 @@ namespace Kitawolf.Yard
         static readonly Color Paper=new Color32(233,243,252,255);
         static readonly Color Slate=new Color32(38,60,84,255);
         static readonly Color Orange=new Color32(255,160,97,255);
-        static void Panel(Rect r,Color c)
+        static void Panel(Rect r,Color c,float radius=0)
         {
-            GUI.color=c;
-            GUI.DrawTexture(r,Texture2D.whiteTexture);
-            GUI.color=Color.white;
+            GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
         }
         static void Label(float x,float y,float w,string text,int size,Color color,bool bold=false)
         {
@@ -224,8 +236,9 @@ namespace Kitawolf.Yard
         void Button(int id,float x,float y,float w,string text,bool active=false)
         {
             var rect=new Rect(x,y,w,44);
-            Panel(rect,active?Mint:rect.Contains(Event.current.mousePosition)?new Color32(60,90,118,255):Slate);
-            Label(x+13,y+6,w-15,text,17,active?Navy:Paper,true);
+            Panel(rect,active?Accent(Station):rect.Contains(Event.current.mousePosition)?new Color32(60,90,118,255):Slate,11);
+            if(id<6) Panel(new Rect(x+12,y+18,8,8),active?Navy:Accent(id),4);
+            Label(x+(id<6?28:13),y+6,w-15,text,18,active?Navy:Paper,true);
             if(GUI.Button(rect,GUIContent.none,GUIStyle.none)) pending=id;
         }
         void OnGUI()
@@ -233,26 +246,50 @@ namespace Kitawolf.Yard
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
             var old=GUI.matrix;
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
-            Panel(new Rect(0,0,1280,85),Navy);
-            Label(32,12,220,"MOTION  YARD",24,Mint,true);
-            Label(33,46,235,"DESKTOP   /   SYNTHETIC",14,Paper);
+            float extra=(Screen.width/scale-1280)*.5f;
+            Panel(new Rect(-extra,0,1280+extra*2,82),Navy);
+            // A three-stroke K, drawn at the same scale as the controls.
+            Panel(new Rect(26,23,7,36),Mint,3);
+            var logo=GUI.matrix;
+            GUI.matrix=logo*Matrix4x4.TRS(new Vector3(36,41,0),Quaternion.Euler(0,0,-44),Vector3.one);
+            Panel(new Rect(-1,-3.5f,27,7),Mint,3);
+            GUI.matrix=logo;
+            GUI.matrix=logo*Matrix4x4.TRS(new Vector3(36,41,0),Quaternion.Euler(0,0,44),Vector3.one);
+            Panel(new Rect(-1,-3.5f,27,7),Mint,3);
+            GUI.matrix=logo;
+            Label(70,9,182,"Motion Yard",26,Paper,true);
+            Label(71,42,183,"KITAWOLF STUDIOS",14,Mint,true);
             if(blocked){Label(290,24,920,"Disconnect XR controllers and restart this desktop sample.",24,Orange);GUI.matrix=old;return;}
             if(Active)
             {
-                for(int j=0;j<6;j++) Button(j,264+j*165,20,155,(j+1)+"   "+Names[j],Station==j);
-                string state=Active.State;
-                Panel(new Rect(32,113,302,155),Navy);
-                Label(50,126,270,"0"+(Station+1)+"   /   "+Names[Station].ToUpperInvariant(),17,Mint,true);
-                Label(50,157,275,state=="Success"?results[Station]:state??"Ready",27,Paper,true);
-                bool trackedNow=reader.Read("poseValid") is true;
-                Label(50,203,280,reader.Read("connected") is true ? (trackedNow ? "TRACKED" : "NO SIGNAL") : "OFFLINE",15,Orange,true);
-                Label(50,231,280,"Speed   "+((float)(reader.Read("speed")??0f)).ToString("0.00")+" m/s",14,Paper);
-                Panel(new Rect(0,606,1280,114),Navy);
-                Label(32,617,740,(guided?"GUIDED RUN":started?"YOUR TURN":"ENTER THEN DRAG")+"   /   "+(state??"Ready").ToUpperInvariant(),16,Mint,true);
-                Label(32,655,762,tips[Station],22,Paper);
-                Button(7,793,641,175,"Space   Guide",true);
-                Button(8,979,641,159,"Enter   Try");
-                Button(6,1149,641,105,"R   Reset");
+                Color ink=Accent(Station);
+                for(int j=0;j<6;j++)
+                {
+                    Button(j,261+j*166,19,156,(j+1)+"   "+Names[j],Station==j);
+
+                }
+                string state=Active.State??"Ready";
+                Panel(new Rect(24,118,302,267),new Color32(9,14,25,66),18);
+                Panel(new Rect(24,112,302,267),Navy,18);
+                Panel(new Rect(42,316,266,45),Slate,10);
+                Label(57,324,245,"DESKTOP  /  SYNTHETIC",16,Paper,true);
+                Label(44,129,270,"0"+(Station+1)+"    /    "+Names[Station].ToUpperInvariant(),17,ink,true);
+                Label(44,161,279,state=="Success"?results[Station]:goals[Station],27,Paper,true);
+                Panel(new Rect(44,213,260,1),Slate);
+                bool tracked=reader.Read("poseValid") is true;
+                string signal=reader.Read("connected") is true ? (tracked?"Tracked":"No signal") : "Offline";
+                Label(44,227,118,"Controller",17,Paper);
+                Label(176,227,140,signal,18,tracked?Mint:Orange,true);
+                Label(44,267,115,"Speed",17,Paper);
+                Label(176,267,140,((float)(reader.Read("speed")??0f)).ToString("0.00")+" m/s",18,Paper,true);
+
+                Panel(new Rect(-extra,614,1280+extra*2,106),Navy);
+                Panel(new Rect(-extra,614,1280+extra*2,3),ink);
+                Label(30,627,745,(guided?"GUIDE":started?"YOUR TURN":"SELECT A MODE")+"    /    FSM   "+state.ToUpperInvariant(),17,ink,true);
+                Label(30,663,750,tips[Station],21,Paper);
+                Button(7,786,645,181,"Space   Guide",true);
+                Button(8,979,645,151,"Enter   Try");
+                Button(6,1142,645,114,"R   Reset");
             }
             GUI.matrix=old;
         }
