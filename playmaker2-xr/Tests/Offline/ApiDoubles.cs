@@ -91,6 +91,7 @@ namespace HutongGames.PlayMaker
     public class FloatVar : Variable<float> {}
     public class FloatRef : Variable<float> {}
     public class StringRef : Variable<string> {}
+    public class Vector3Var : Variable<UnityEngine.Vector3> {}
     public class Vector3Ref : Variable<UnityEngine.Vector3> {}
     public class QuaternionRef : Variable<UnityEngine.Quaternion> {}
     public class EventRef { public string Name; }

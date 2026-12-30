@@ -1,6 +1,6 @@
 # Kitawolf PlayMaker 1 XR Actions
 
-**Unity-tested preview for PlayMaker 1.** Use six actions to read controller state, pose and motion, react to swings and tracking changes, or request haptics. Tests used synthetic controller input in Unity Play Mode. Meta XR Simulator, live OpenXR input, Android builds, headset tracking and physical vibration remain unverified.
+**Unity-tested preview for PlayMaker 1.** Use ten actions to read controller state, pose and motion, react to swings and tracking changes, or request haptics. Tests used synthetic controller input in Unity Play Mode. Meta XR Simulator, live OpenXR input, Android builds, headset tracking and physical vibration remain unverified.
 
 ## Compatibility targets
 
@@ -27,6 +27,8 @@ Quest 1 is no longer a current SDK target. Meta has also announced the end of fe
 
 ## Actions
 
+See the [step-by-step motion examples](../MOTION.md) for racket and club contact, bowling, spell drawing, virtual clapping and rowing. Import all 15 runtime source files together, including `Core/`.
+
 | Action | Use |
 | --- | --- |
 | [XRGetControllerStatus](Runtime/XRGetControllerStatus.cs) | Choose left/right controller; read connection, independent position/rotation tracking flags, and optional display name. |
@@ -35,6 +37,10 @@ Quest 1 is no longer a current SDK target. Meta has also announced the end of fe
 | [XROnTrackingChanged](Runtime/XROnTrackingChanged.cs) | Send FSM events only on acquired/lost full pose tracking transitions. Initial observation is a baseline, not an event. |
 | [XROnSwing](Runtime/XROnSwing.cs) | Detect a low-to-high linear speed crossing, with separate re-arm threshold and cooldown. No repeated event while held above threshold. |
 | [XRSendHapticPulse](Runtime/XRSendHapticPulse.cs) | Request a single short vibration, with explicit controller selection and capability checks. Output indicates the runtime accepted the request, not that physical feedback was felt. |
+| [XRToolContact](Runtime/XRToolContact.cs) | Detect a moving ball crossing a rotating spherical sweet spot. Read the estimated contact point and relative velocity. |
+| [XRWatchSwingPhases](Runtime/XRWatchSwingPhases.cs) | Detect backswing, forward reversal and follow-through along a chosen axis. |
+| [XRMotionPath](Runtime/XRMotionPath.cs) | Record up to eight seconds to an FSM string, replay a point or compare a new stroke. |
+| [XRPairedGesture](Runtime/XRPairedGesture.cs) | Detect two directed controller movements inside a timing window, with cooldown and rearming. |
 
 All actions use PlayMaker 1's FsmStateAction interface (Reset / OnEnter / OnUpdate / OnExit) and a distinct Kitawolf.PlayMaker1.XR namespace. Status and pose can run once or continuously; motion, tracking events and swing detection run while the state is active, and haptics execute once on state entry. Motion values represent the last valid observation while a state was active; gate use on the validity flag and don't treat inactive-state outputs as live input. They do not modify the original actions or the SDK.
 
@@ -86,11 +92,11 @@ If the device-based haptic action reports false on an OpenXR runtime, use the co
 
 ## Verification
 
-**Windows editor.** Unity 6000.7.1f1 with PlayMaker 1.9.12f1, Input System 6.7.0, XR Management 6.0.0 and OpenXR 1.19.1 compiled all nine source files. The PlayMaker registry listed six actions under `Kitawolf/XR`. A saved FSM reopened with 13 named outputs, three events, a hand selection and a custom swing threshold. The registry and serialized fields were checked programmatically. Visual inspector checks remain open.
+**Windows editor.** Unity 6000.7.1f1 with PlayMaker 1.9.12f1, Input System 6.7.0, XR Management 6.0.0 and OpenXR 1.19.1 compiled all 15 source files. The PlayMaker registry listed ten actions under `Kitawolf/XR`. A saved ten-action FSM reopened with a custom sweet spot, pair window, swing axis and path duration. The original six were also checked with 13 named outputs and three events. The registry and serialized fields were checked programmatically. Visual inspector checks remain open.
 
-**Play Mode.** A local test harness supplied synthetic left and right XR controllers through Unity’s Input System. It checked full and partial tracking, loss and reacquisition, disconnect, invalid inputs, a 4 m/s movement, swing cooldown and rearming. The haptic action returned false with no capable device. No live OpenXR runtime participated. The harness and licensed project are separate from this repository.
+**Play Mode.** A local test harness supplied synthetic left and right XR controllers through Unity’s Input System. It checked full and partial tracking, loss and reacquisition, disconnect, invalid inputs, a 4 m/s movement, swing cooldown and rearming. The haptic action returned false with no capable device. The new actions detected rotation-only contact, ordered swing phases and a paired gesture. Recording, replay without tracking, comparison and interrupted capture also ran. No live OpenXR runtime participated. The harness and licensed project are separate from this repository.
 
-**Offline.** The .NET 10 suite passed 56 deterministic assertions with PM1 and Unity API doubles.
+**Offline.** The .NET 10 suite passed 82 deterministic assertions with PM1 and Unity API doubles.
 
 Offline suite (no Unity, PlayMaker license, external NuGet packages, or GitHub Actions required):
 
@@ -102,8 +108,8 @@ Requires .NET 10 SDK. The offline suite compiles the actual source against small
 
 ### Unity and hardware acceptance checklist
 
-- [x] In a clean PlayMaker 1 project, Unity compiles all nine Runtime C# files without errors.
-- [ ] All six actions are discoverable; inspector variable/event fields and defaults behave correctly.
+- [x] In a clean PlayMaker 1 project, Unity compiles all 15 Runtime C# files without errors.
+- [ ] All ten actions are discoverable; inspector variable/event fields and defaults behave correctly.
 - [x] Save and reload the test FSM and scene; serialized assignments remain intact.
 - [ ] Left/right controllers report correctly; disconnect/reconnect, tracking loss and state re-entry do not produce stale data or spurious swing events.
 - [ ] Pose is valid only with position **and** rotation tracked. Tester verifies physical handedness and local tracking origin.
