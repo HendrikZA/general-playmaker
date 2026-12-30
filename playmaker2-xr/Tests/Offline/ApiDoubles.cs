@@ -81,12 +81,12 @@ namespace HutongGames.PlayMaker
     public class ActionCategoryAttribute : Attribute { public ActionCategoryAttribute(string value) {} }
     public class ActionDescriptionAttribute : Attribute { public ActionDescriptionAttribute(string value) {} }
     public class BaseTypeAttribute : Attribute { public BaseTypeAttribute(Type type) {} }
-    public class DefaultValueAttribute : Attribute { public DefaultValueAttribute(object value) {} }
+    public class DefaultValueAttribute : Attribute { public readonly object Value; public DefaultValueAttribute(object value) { Value = value; } }
     public class WriteOnlyAttribute : Attribute {}
     public class OptionalFieldAttribute : Attribute {}
     public class VarRangeAttribute : Attribute { public VarRangeAttribute(float a,float b) {} }
     public class Variable<T> { public T Value; public bool IsAssigned = true; }
-    public class EnumVar : Variable<Enum> {}
+    public class EnumVar : Variable<Enum> { public Type SubType { get; } public EnumVar() {} public EnumVar(Type type) { SubType = type; } }
     public class BoolRef : Variable<bool> {}
     public class FloatVar : Variable<float> {}
     public class FloatRef : Variable<float> {}

@@ -9,13 +9,13 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Detect two directed speed crossings within one time window. Both controllers must slow down to rearm.")]
     public sealed class XRPairedGesture : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRStrokeDirection)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRStrokeDirection)), DefaultValue(XRStrokeDirection.Right)]
         [Tooltip("Left controller direction")]
-        private EnumVar _leftDirection;
+        private EnumVar _leftDirection = new EnumVar(typeof(XRStrokeDirection));
 
-        [SerializeField, BaseType(typeof(XRStrokeDirection)), DefaultValue("Left")]
+        [SerializeField, BaseType(typeof(XRStrokeDirection)), DefaultValue(XRStrokeDirection.Left)]
         [Tooltip("Right controller direction")]
-        private EnumVar _rightDirection;
+        private EnumVar _rightDirection = new EnumVar(typeof(XRStrokeDirection));
 
         [SerializeField, DefaultValue(0.6f)]
         [Tooltip("Minimum speed along each direction in metres per second")]

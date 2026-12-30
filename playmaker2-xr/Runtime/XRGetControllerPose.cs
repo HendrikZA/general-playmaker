@@ -9,9 +9,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Read a tracked controller's position and rotation in tracking space.")]
     public sealed class XRGetControllerPose : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Controller to observe.")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
         [SerializeField, WriteOnly, Tooltip("True only when both position and rotation are valid.")]
         private BoolRef _poseValid;
         [SerializeField, WriteOnly, Tooltip("Tracking-space position (metres); zero if invalid.")]

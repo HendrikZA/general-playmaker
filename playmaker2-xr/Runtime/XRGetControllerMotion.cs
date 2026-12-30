@@ -9,9 +9,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Estimate tracking-space linear and angular motion from successive valid controller poses.")]
     public sealed class XRGetControllerMotion : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Controller to observe.")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
         [SerializeField, WriteOnly, Tooltip("True when a fresh, continuous motion sample is available.")]
         private BoolRef _valid;
         [SerializeField, WriteOnly, Tooltip("Estimated linear velocity in tracking-space metres/second.")]

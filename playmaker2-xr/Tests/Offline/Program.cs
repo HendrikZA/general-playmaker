@@ -224,8 +224,27 @@ internal static class Program
         Assert(complete && clip.Encode().Split(';').Length <= 257, "bounded at 1000 Hz");
     }
 
+    private static void EnumDefaults()
+    {
+        int count = 0;
+        foreach (var type in typeof(XRGetControllerStatus).Assembly.GetTypes())
+        {
+            if (type.IsAbstract || !typeof(BaseAction).IsAssignableFrom(type)) continue;
+            var action = Activator.CreateInstance(type);
+            foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic))
+            {
+                if (field.FieldType != typeof(EnumVar)) continue;
+                var parameter = (EnumVar)field.GetValue(action);
+                var value = field.GetCustomAttribute<DefaultValueAttribute>()?.Value;
+                Assert(value is Enum && parameter?.SubType == value.GetType(), type.Name + field.Name + " typed default");
+                count++;
+            }
+        }
+        Assert(count == 13, "all controller, direction and path defaults covered");
+    }
     private static void Main()
     {
+        EnumDefaults();
         var e = new MotionEstimator();
         Assert(!e.TrySample(P(0), out _), "first sample primes");
         Assert(!e.TrySample(P(0), out _), "duplicate sample rejected");

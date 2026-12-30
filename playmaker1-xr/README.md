@@ -11,7 +11,7 @@
 | Quest 2 / Quest Pro | Compatibility target on a supported SDK/OS combination | Headset tests outstanding |
 | Original Quest | Legacy-only; not a supported modern target | No test or support claim |
 | Other OpenXR controllers | Possible when tracked controller layouts and capabilities are available | Per-device tests required |
-| PlayMaker 2 | Use the [separate experimental preview](../playmaker2-xr/README.md) | Different API; not interchangeable |
+| PlayMaker 2 | Use the [separate Unity-tested preview](../playmaker2-xr/README.md) | Different API; not interchangeable |
 | Go, Gear VR | Use the separate original folder | Original implementation preserved |
 
 Quest 1 is no longer a current SDK target. Meta has also announced the end of feature development on Quest 2 and Quest Pro with SDK v213 in March 2027; keep a compatible SDK version for that audience and test the actual devices. See [Meta's Quest 1 SDK guidance](https://developers.meta.com/vr/blog/managing-meta-quest-1-guidance-developers/) and [Quest 2/Pro lifecycle notice](https://developers.meta.com/vr/blog/meta-quest-2-quest-pro-end-of-feature-development-what-to-know/).

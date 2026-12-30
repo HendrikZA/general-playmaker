@@ -9,9 +9,9 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Send one event when controller linear speed crosses a threshold after slowing down.")]
     public sealed class XROnSwing : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Controller to observe.")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
         [SerializeField, DefaultValue(2.5f), Tooltip("Minimum crossing speed in metres/second.")]
         private FloatVar _triggerSpeed;
         [SerializeField, DefaultValue(0.8f), Tooltip("Speed at or below which the gesture re-arms.")]

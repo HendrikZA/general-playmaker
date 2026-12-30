@@ -9,13 +9,13 @@ namespace Kitawolf.PlayMaker.XR
     [ActionDescription("Record a short tracked path, replay it or compare a new motion to a saved path.")]
     public sealed class XRMotionPath : BaseAction
     {
-        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue("Right")]
+        [SerializeField, BaseType(typeof(XRControllerHand)), DefaultValue(XRControllerHand.Right)]
         [Tooltip("Tracked controller for recording or comparison")]
-        private EnumVar _hand;
+        private EnumVar _hand = new EnumVar(typeof(XRControllerHand));
 
-        [SerializeField, BaseType(typeof(XRPathMode)), DefaultValue("Record")]
+        [SerializeField, BaseType(typeof(XRPathMode)), DefaultValue(XRPathMode.Record)]
         [Tooltip("Operation for this state")]
-        private EnumVar _mode;
+        private EnumVar _mode = new EnumVar(typeof(XRPathMode));
 
         [SerializeField, DefaultValue(1f)]
         [Tooltip("Record or compare for 0.1 to 8 seconds")]
