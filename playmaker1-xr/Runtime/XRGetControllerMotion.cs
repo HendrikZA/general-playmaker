@@ -1,10 +1,8 @@
-using System;
 using HutongGames.PlayMaker;
 using UnityEngine;
 
 namespace Kitawolf.PlayMaker1.XR
 {
-    [Serializable]
     [ActionCategory("Kitawolf/XR")]
     [HutongGames.PlayMaker.Tooltip("Estimate tracking-space linear and angular motion from successive valid controller poses.")]
     public sealed class XRGetControllerMotion : FsmStateAction

@@ -1,10 +1,8 @@
-using System;
 using HutongGames.PlayMaker;
 using UnityEngine;
 
 namespace Kitawolf.PlayMaker1.XR
 {
-    [Serializable]
     [ActionCategory("Kitawolf/XR")]
     [HutongGames.PlayMaker.Tooltip("Send one event when controller linear speed crosses a threshold after slowing down.")]
     public sealed class XROnSwing : FsmStateAction

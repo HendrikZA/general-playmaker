@@ -1,9 +1,7 @@
-using System;
 using HutongGames.PlayMaker;
 
 namespace Kitawolf.PlayMaker1.XR
 {
-    [Serializable]
     [ActionCategory("Kitawolf/XR")]
     [HutongGames.PlayMaker.Tooltip("Request a single bounded controller vibration.")]
     public sealed class XRSendHapticPulse : FsmStateAction

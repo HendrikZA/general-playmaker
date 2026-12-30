@@ -1,10 +1,8 @@
-using System;
 using HutongGames.PlayMaker;
 using UnityEngine.XR;
 
 namespace Kitawolf.PlayMaker1.XR
 {
-    [Serializable]
     [ActionCategory("Kitawolf/XR")]
     [HutongGames.PlayMaker.Tooltip("Read connection and positional/rotational tracking status for one XR controller.")]
     public sealed class XRGetControllerStatus : FsmStateAction

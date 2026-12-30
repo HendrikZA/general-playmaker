@@ -1,10 +1,8 @@
-using System;
 using HutongGames.PlayMaker;
 using UnityEngine;
 
 namespace Kitawolf.PlayMaker1.XR
 {
-    [Serializable]
     [ActionCategory("Kitawolf/XR")]
     [HutongGames.PlayMaker.Tooltip("Read a tracked controller's position and rotation in tracking space.")]
     public sealed class XRGetControllerPose : FsmStateAction

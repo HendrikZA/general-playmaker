@@ -1,10 +1,8 @@
-using System;
 using HutongGames.PlayMaker;
 using UnityEngine.XR;
 
 namespace Kitawolf.PlayMaker1.XR
 {
-    [Serializable]
     [ActionCategory("Kitawolf/XR")]
     [HutongGames.PlayMaker.Tooltip("Send events when a controller gains or loses full pose tracking.")]
     public sealed class XROnTrackingChanged : FsmStateAction
