@@ -4,6 +4,12 @@
 [![PlayMaker 2 experimental](https://img.shields.io/badge/PlayMaker_2-experimental-9b5300)](playmaker2-xr/README.md#verification)
 ![Quest hardware unverified](https://img.shields.io/badge/Quest_hardware-unverified-565c65)
 
+PlayMaker helped me get started making games and learning to code. Years ago, I shared my Oculus Go actions and heard from developers who used them in their own games. That meant a lot to me. I wanted to give something back to the PlayMaker community with these new Unity XR packs for PlayMaker 1 and 2. I hope they help you bring your own ideas to life.
+
+I maintain this project in my spare time as a hobby. I don’t expect in-game credit or personal acknowledgement. Please keep the MIT licence and copyright notice when redistributing the source or substantial portions of it.
+
+## What’s included
+
 Build controller-driven finite state machines in Unity with six custom C# actions for each PlayMaker version. Read controller status, pose and motion, react to tracking changes and swings, or request a haptic pulse. The previews use Unity’s Input System and XR APIs, with OpenXR as the intended runtime for Meta Quest and other controllers.
 
 ## Choose your pack
@@ -28,8 +34,10 @@ Neither preview has been validated with Meta XR Simulator, a live Quest OpenXR r
 
 The smaller actions cover trigger and back buttons, touchpad presses and swipes, capacitive touch and direction, connected input source, headset mount status, and controller motion. The combined `OculusGoButtonDown.cs` action is retained for existing FSMs.
 
-## Feedback
+## Feedback and contributions
 
-For a bug report, please include the Unity, PlayMaker and XR package versions, the headset/controller used, expected behaviour, and a minimal reproduction. Historical support was also available on the PlayMaker forums under **HendrikB**.
+If something goes wrong, [open an issue](https://github.com/HendrikZA/general-playmaker/issues) with your Unity and PlayMaker versions, the action you used and steps to reproduce it. A screenshot or error log can help. Please remove private details first. I’ll do my best to help when I can.
 
-The original 2020 MIT notice is preserved. Unity, PlayMaker and Oculus SDK dependencies are obtained separately under their respective terms.
+Suggestions and [pull requests](https://github.com/HendrikZA/general-playmaker/pulls) are welcome. Please read the [contribution guide](CONTRIBUTING.md) and be kind and respectful to each other.
+
+Unity, PlayMaker and other third-party dependencies are obtained separately under their respective terms.
