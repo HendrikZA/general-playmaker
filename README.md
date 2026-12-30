@@ -24,6 +24,10 @@ Start with a fresh project and the matching licensed PlayMaker version. **Copy o
 
 Neither preview has been validated with Meta XR Simulator, a live Quest OpenXR runtime, Android builds or physical headsets. A successful haptic request alone cannot verify vibration. Badges summarize the recorded checks and are updated manually.
 
+## First FSMs
+
+Try the [four controller examples](playmaker1-xr/README.md#four-quick-controller-examples) for a status light, moving marker, speed indicator and haptic fallback. Then wire a tennis swing or pause on tracking loss using the [PM1 walkthroughs](playmaker1-xr/README.md#two-event-examples) or the [experimental PM2 walkthroughs](playmaker2-xr/README.md#try-a-tennis-swing). PM2 has only been tested against API doubles.
+
 ## Legacy compatibility
 
 **Legacy VR hardware:** these scripts were written for Oculus Go and Gear VR using the Oculus Unity Utilities / Oculus Integration APIs (`OVRInput` and `OVRManager`). They are preserved for existing projects and reference. Compatibility with Unity 6, current PlayMaker releases, Meta XR SDK, OpenXR, or Quest devices has not been verified. This repository is not a complete Unity project and does not include third-party SDKs.

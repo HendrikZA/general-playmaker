@@ -38,6 +38,28 @@ Quest 1 is no longer a current SDK target. Meta has also announced the end of fe
 
 All actions use PlayMaker 1's FsmStateAction interface (Reset / OnEnter / OnUpdate / OnExit) and a distinct Kitawolf.PlayMaker1.XR namespace. Status and pose can run once or continuously; motion, tracking events and swing detection run while the state is active, and haptics execute once on state entry. Motion values represent the last valid observation while a state was active; gate use on the validity flag and don't treat inactive-state outputs as live input. They do not modify the original actions or the SDK.
 
+## Four quick controller examples
+
+Use these PlayMaker 1 recipes with a source of tracked controller input. In the Action Browser, open **Kitawolf / XR**. Create the named FSM variables, select them in the corresponding action fields and watch them in Play Mode. Choose the same `hand` throughout. The examples describe wiring ideas, not a packaged demo.
+
+### Show a controller status light
+
+In a `Watch` state, add `XRGetControllerStatus` with `everyFrame` on. Bind `connected`, `positionTracked` and `rotationTracked` to three Bool variables. Optionally bind `deviceName` to a String. Use the booleans to choose grey for disconnected, amber for connected but missing either tracking flag, and green for both tracked. A connected controller can still lose its pose.
+
+### Move a marker with your hand
+
+Add a small cube under the same tracking-space parent as the tracked controller. In `Follow`, add `XRGetControllerPose` with `everyFrame` on. Bind `poseValid` to a Bool, `position` to a Vector3 and `rotation` to a Quaternion. While valid, copy those values to the cube’s **local** position and rotation each frame. Hide its renderer when invalid. This keeps the marker from jumping to the origin when tracking drops.
+
+### Light a speed indicator
+
+In `Measure`, add `XRGetControllerMotion`. Bind `valid` to a Bool, `velocity` to a Vector3 and `speed` to a Float. Optionally store `angularSpeed` in another Float. Light a trail while valid and above 1 m/s. Turn it off when slow or invalid. The first sample establishes a baseline. Turning in place can raise angular speed in degrees per second without much linear movement.
+
+### Confirm a hit without relying on vibration
+
+In the `Hit` state below, add `XRSendHapticPulse` once on entry. Set `amplitude` to 0.5 and `duration` to 0.1 seconds. Bind `sent` to a Bool. Use a Bool Test after the action to flash the icon if false. Continue the game either way. True means the runtime accepted the request. Only a headset test can confirm what the player felt.
+
+## Two event examples
+
 ### Try a tennis swing
 
 The PM1 actions were exercised in Unity with synthetic input. These steps describe a game you can build with them. Field names below match the C# source.
