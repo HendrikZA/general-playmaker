@@ -27,6 +27,8 @@ Neither preview has been validated with Meta XR Simulator, a live Quest OpenXR r
 
 ## Motion projects
 
+[Build Motion Yard](Samples/MotionYard/README.md) to explore six editable PlayMaker stations with synthetic desktop input. Choose one version and follow the setup guide before copying any sample files.
+
 [Build a tennis contact sensor, bowling coach, replayable spell or paired rowing gesture](MOTION.md). The four new actions are `XRToolContact`, `XRWatchSwingPhases`, `XRMotionPath` and `XRPairedGesture`. They use the same dependencies as the original six. You still need the matching PlayMaker licence.
 
 ## First FSMs
