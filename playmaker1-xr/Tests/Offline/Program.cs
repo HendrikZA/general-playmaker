@@ -35,6 +35,174 @@ internal static class Program
         controller.devicePosition.Value = new Vector3(x, 0, 0);
     }
 
+    private static void MotionCases()
+    {
+        var right = XRController.rightHand = Controller(21);
+        var left = XRController.leftHand = Controller(22);
+        var tool = new XRToolContact();
+        tool.Reset();
+        tool.offset.Value = new Vector3(0, 0, 0.5f);
+        var offset = tool.offset;
+        tool.ball.Value = new Vector3(0.35355f, 0, 0.35355f);
+        var ball = tool.ball;
+        var hitPoint = tool.point;
+        var relative = tool.relativeVelocity;
+        tool.contact = new FsmEvent { Name = "contact" };
+        void Turn(float degrees, double t)
+        {
+            float half = degrees * (float)Math.PI / 360;
+            right.deviceRotation.Value = new Quaternion(0, (float)Math.Sin(half), 0, (float)Math.Cos(half));
+            Time.unscaledTimeAsDouble = t;
+            tool.OnUpdate();
+        }
+        Pose(right, 1, 0);
+        tool.OnEnter();
+        Turn(90, 1.05);
+        Assert(tool.Fsm.Events.Count == 1, "stationary pivot rotating through a ball");
+        Assert(hitPoint.Value.z > 0.35f && relative.Value.x > 0, "contact surface and relative motion");
+        Turn(90, 1.1);
+        Assert(tool.Fsm.Events.Count == 1, "no contact on a stationary miss");
+        right.isTracked.isPressed = false;
+        Turn(45, 1.15);
+        right.isTracked.isPressed = true;
+        Turn(0, 1.2);
+        Assert(tool.Fsm.Events.Count == 1, "loss cannot bridge a sweep");
+        Turn(90, 2.2);
+        Assert(tool.Fsm.Events.Count == 1, "long gap cannot bridge a sweep");
+        offset.Value = Vector3.zero;
+        ball.Value = new Vector3(-0.2f, 0, 0);
+        Turn(0, 2.25);
+        ball.Value = new Vector3(0.2f, 0, 0);
+        Turn(0, 2.3);
+        Assert(tool.Fsm.Events.Count == 2 && Near(relative.Value.x, -8), "moving ball relative sweep");
+        ball.Value = Vector3.zero;
+        Turn(0, 2.35);
+        Turn(0, 2.4);
+        Assert(tool.Fsm.Events.Count == 3, "persistent overlap only enters once");
+        tool.OnExit();
+
+        var phases = new XRWatchSwingPhases();
+        phases.Reset();
+        phases.direction = XRStrokeDirection.Right;
+        phases.timeout.Value = 0.3f;
+        phases.backswing = new FsmEvent { Name = "back" };
+        phases.forwardSwing = new FsmEvent { Name = "forward" };
+        phases.followThrough = new FsmEvent { Name = "follow" };
+        void StrokeAt(double t, float x) { Pose(right, t, x); phases.OnUpdate(); }
+        Pose(right, 3, 0);
+        phases.OnEnter();
+        StrokeAt(3.05, -0.18f);
+        StrokeAt(3.10, -0.17f);
+        Assert(string.Join(",", phases.Fsm.Events) == "back", "jitter below reversal tolerance");
+        StrokeAt(3.15, -0.08f);
+        StrokeAt(3.20, 0.12f);
+        Assert(string.Join(",", phases.Fsm.Events) == "back,forward,follow", "ordered phases");
+        StrokeAt(3.25, 0);
+        StrokeAt(3.30, -0.2f);
+        right.deviceId++;
+        StrokeAt(3.35, 0.1f);
+        StrokeAt(3.40, 0.2f);
+        Assert(phases.Fsm.Events.Count == 4, "device change cancels stroke");
+        StrokeAt(3.45, -0.2f);
+        StrokeAt(3.65, -0.2f);
+        StrokeAt(3.85, 0.2f);
+        Assert(phases.Fsm.Events.Count == 5, "phase timeout");
+        phases.OnExit();
+
+        left.deviceId = 33;
+        var pair = new XRPairedGesture();
+        pair.Reset();
+        pair.gesture = new FsmEvent { Name = "gesture" };
+        void Together(double t, float a, float b)
+        {
+            Pose(left, t, a);
+            Pose(right, t, b);
+            pair.OnUpdate();
+        }
+        Pose(left, 4, 0);
+        Pose(right, 4, 0);
+        pair.OnEnter();
+        Together(4.05, 0, 0);
+        Together(4.1, 0.1f, 0);
+        Together(4.15, 0.1f, -0.1f);
+        Assert(pair.Fsm.Events.Count == 1, "staggered pair inside window");
+        Together(4.2, 0.1f, -0.1f);
+        Together(4.25, 0.2f, -0.2f);
+        Assert(pair.Fsm.Events.Count == 1, "pair cooldown");
+        Together(4.45, 0.2f, -0.2f);
+        Together(4.65, 0.2f, -0.2f);
+        Together(4.70, 0.3f, -0.2f);
+        Together(4.90, 0.3f, -0.4f);
+        Assert(pair.Fsm.Events.Count == 1, "late second hand");
+        Together(4.95, 0.3f, -0.4f);
+        Together(5.0, 0.4f, -0.5f);
+        Assert(pair.Fsm.Events.Count == 2, "simultaneous rearm");
+        left.isTracked.isPressed = false;
+        Together(5.1, 0, 0);
+        left.isTracked.isPressed = true;
+        Together(5.3, 0, 0);
+        Together(5.5, 0.3f, -0.3f);
+        Assert(pair.Fsm.Events.Count == 2, "both must rest after loss");
+        pair.OnExit();
+
+        var path = new XRMotionPath();
+        path.Reset();
+        path.duration.Value = 0.2f;
+        var data = path.path;
+        var marker = path.position;
+        var error = path.errorMetres;
+        path.completed = new FsmEvent { Name = "completed" };
+        path.failed = new FsmEvent { Name = "failed" };
+        void PathAt(double t, float x) { Pose(right, t, x); path.OnUpdate(); }
+        Pose(right, 6, 0);
+        path.OnEnter();
+        PathAt(6.1, 0.2f);
+        PathAt(6.2, 0.4f);
+        PathAt(6.3, 0.6f);
+        string saved = data.Value;
+        Assert(saved.StartsWith("XR1;") && path.Fsm.Events.Count == 1, "bounded recording completes once");
+        path.OnExit();
+        path.mode = XRPathMode.Replay;
+        right.isTracked.isPressed = false;
+        Pose(right, 7, 0);
+        path.OnEnter();
+        PathAt(7.05, 0);
+        Assert(Near(marker.Value.x, 0.1f), "interpolated replay without tracking");
+        PathAt(7.25, 0);
+        Assert(Near(marker.Value.x, 0.4f), "replay endpoint");
+        path.OnExit();
+        path.mode = XRPathMode.Compare;
+        right.isTracked.isPressed = true;
+        Pose(right, 8, 1);
+        path.OnEnter();
+        PathAt(8.1, 1.2f);
+        PathAt(8.2, 1.4f);
+        Assert(Near(error.Value, 0) && data.Value == saved, "comparison ignores translation");
+        path.OnExit();
+        Pose(right, 9, 0);
+        path.OnEnter();
+        PathAt(9.1, -0.2f);
+        PathAt(9.2, -0.4f);
+        Assert(error.Value > 0.3f, "opposite shape differs");
+        path.OnExit();
+        path.mode = XRPathMode.Record;
+        Pose(right, 10, 0);
+        path.OnEnter();
+        right.isTracked.isPressed = false;
+        PathAt(10.1, 0);
+        Assert(data.Value == saved && path.Fsm.Events[4] == "failed", "loss preserves last complete recording");
+        path.OnExit();
+        var clip = new TimedStroke();
+        Assert(!clip.Decode("XR1;0,0,0,0;0.1,NaN,0,0"), "reject nonfinite path");
+        Assert(!clip.Decode("XR1;0,0,0,0;0,1,2,3"), "reject duplicate timestamps");
+        Assert(!clip.Decode(new string('x', 20001)), "reject oversized input");
+        bool complete = false;
+        for (int i = 0; i <= 8000; i++)
+            if (!clip.Append(new Frame(XRControllerHand.Right, P(i / 1000.0)), 8, out complete))
+                throw new Exception("failed bounded recording");
+        Assert(complete && clip.Encode().Split(';').Length <= 257, "bounded at 1000 Hz");
+    }
+
     private static void Main()
     {
         var e = new MotionEstimator();
@@ -167,6 +335,7 @@ internal static class Program
             Capabilities=new HapticCapabilities {supportsImpulse=true,numChannels=1}, Accepts=false};
         haptic.OnEnter();
         Assert(!haptic.sent.Value,"runtime rejection surfaced");
+        MotionCases();
         Console.WriteLine($"PASS: {_assertions} deterministic assertions (core + PM1 API doubles).");
         Console.WriteLine("Actual Unity/PlayMaker integration and headset runtime not tested by this harness.");
     }
