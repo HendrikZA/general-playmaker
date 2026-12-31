@@ -16,21 +16,23 @@ namespace Kitawolf.PlayMaker1.XR
         internal readonly int Id;
         internal readonly XRControllerHand Hand;
 
-        internal Frame(XRControllerHand hand, PoseSample sample)
+        internal Frame(XRControllerHand hand, PoseSample sample, V offset = default)
         {
             P = new V(sample.X, sample.Y, sample.Z);
             Rotation = Q.Normalize(new Q(sample.Qx, sample.Qy, sample.Qz, sample.Qw));
+            if (offset != V.Zero) P += V.Transform(offset, Rotation);
             Id = sample.DeviceId;
             Hand = hand;
             T = sample.Time;
         }
 
-        internal static bool Read(XRControllerHand hand, double now, out Frame frame)
+        internal static bool Read(XRControllerHand hand, double now, out Frame frame, V offset = default)
         {
             frame = default;
             if (!ControllerSource.TryPose(ControllerSource.Get(hand), out _, out _, out var s, now))
                 return false;
-            frame = new Frame(hand, s);
+            if (!(offset.LengthSquared() <= 9)) return false;
+            frame = new Frame(hand, s, offset);
             return true;
         }
 

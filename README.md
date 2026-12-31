@@ -23,7 +23,15 @@ Build controller-driven finite state machines in Unity with ten free, MIT-licens
 
 Start with a fresh project and the matching licensed PlayMaker version. **Copy only one modern Runtime folder.** Leave the offline test doubles, other PlayMaker version and legacy scripts outside the project. The guides cover setup, example FSMs, local test commands and device checks.
 
-Neither preview has been validated with Meta XR Simulator, a live Quest OpenXR runtime, Android builds or physical headsets. A successful haptic request alone cannot verify vibration. Badges summarize the recorded checks and are updated manually.
+## Motion Yard | Hands-on preview
+
+[Build the courtyard](Samples/MotionYard/README.md) · [Eight illustrated walkthroughs](Samples/MotionYard/Walkthroughs/README.md) · [Test results](Samples/MotionYard/README.md#verification)
+
+I find it easier to see how an action works when I can open the FSM and have a look around. So I've put together eight little examples you can try with a mouse and keyboard. If you're new to PlayMaker, start with Bowling. Finish the swing and hang on to the ball. Watch the board on your right, then try letting go at the prompt.
+
+[<img src="Samples/MotionYard/Walkthroughs/Media/04.jpg" alt="Bowling on desktop with synthetic controller input" width="420">](Samples/MotionYard/Walkthroughs/04.md)
+
+All eight examples passed our desktop tests with simulated input in both PlayMaker versions. We checked the PM1 views and tracked poses in Meta XR Simulator v210 with a simulated Quest 3 and two Touch Plus controllers. Full XR gestures still need testing. **We haven't tested on a physical Quest yet.** If you give it a go, I'd love to hear [how you got on](https://github.com/HendrikZA/general-playmaker/issues). Please include your headset, Unity and PlayMaker versions, which example you tried and what happened.
 
 ## Motion projects
 

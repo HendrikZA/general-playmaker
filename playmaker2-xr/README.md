@@ -1,6 +1,6 @@
 # Kitawolf PlayMaker 2 XR Actions
 
-**Unity-tested preview for PlayMaker 2.** All ten actions were tested with synthetic controller input in Unity. A live OpenXR runtime, Meta XR Simulator, Quest headsets, Android builds and physical vibration remain unverified.
+**Unity-tested preview for PlayMaker 2.** All ten actions were tested with synthetic controller input in Unity. You can try these actions in [Motion Yard](../Samples/MotionYard/README.md). The garden's new grips still need a full XR test. We haven't tested physical tracking, vibration or Android builds yet.
 
 ## Compatibility targets
 
