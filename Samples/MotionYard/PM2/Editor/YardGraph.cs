@@ -70,6 +70,11 @@ namespace Kitawolf.Yard.Editor
             }
         }
         object Field(string key)=>action.GetType().GetField("_"+key,BindingFlags.NonPublic|BindingFlags.Instance).GetValue(action);
+        public void BindBall()
+        {
+            var centre=fsm.Variables.AddVariable(VariableFactory.CreateVariableForDataType(typeof(Vector3),"ball"));
+            ((Vector3Var)Field("ball")).SetToVariable(centre);
+        }
         public void Set(string key,object value)
         {
             var field=Field(key);

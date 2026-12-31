@@ -10,13 +10,12 @@ using System.Collections.Generic;
 namespace Kitawolf.Yard
 {
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public sealed class TrainingYard : MonoBehaviour
+    public sealed partial class TrainingYard : MonoBehaviour
     {
         public static readonly string[] Names={"Signal","Stroke","Paddle","Bowling","Air ink","Clap","Echo","Row"};
         public static readonly string[] Palette={"63EDCE","FFD06B","FF9377","7EDFFF","FFAB46","BEF37D","DAA4FF","58F5FF"};
         public static readonly string[] Actions={"XROnTrackingChanged","XRWatchSwingPhases","XRToolContact","XRWatchSwingPhases","XRMotionPath","XRPairedGesture","XRMotionPath","XRPairedGesture"};
-        readonly string[] tips={"Tap T to lose tracking. Wait for Paused, then tap T again.","Drag left, then swing right past the centre.","Start left of the ball and drag straight through it.","Pull down, then sweep up past the centre to release.","Draw a loop in 1.5 seconds. Finish where you started.","Hold C to clap and open the gate.","Draw a loop, then copy it. Take 1.5 seconds each time.","Hold C to pull both oars back together."};
-        readonly string[] liveTips={"Watch tracking return","Sweep left then right","Swing through the ball","Swing back then forward","Draw a loop in 1.5 s","Bring hands together","Copy your 1.5 s loop","Pull both hands back"};
+        readonly string[] tips={"Drag to paint. Tap T to pause, then T again to recover.","Sweep left, then right to lift all five markers.","Wait for the bounce, then drag across the ball.","Hold left mouse, drag down, sweep up and let go.","Trace the shape in 1.5 seconds. Close it, then try the next one.","Hold C to clap and open the gate.","Draw a loop, then copy it. Take 1.5 seconds each time.","Hold C to pull both oars back together."};
         public YardBridge[] stations;
         public YardBridge reader;
         public Transform rig,right,left;
@@ -31,7 +30,7 @@ namespace Kitawolf.Yard
         readonly YardBridge[] templates=new YardBridge[8];
         XRController r,l;
         XRHMD head;
-        InputAction next,prev,go,reset;
+        InputAction next,prev,reset;
         bool blocked,started,guided,missing;
         float clock,yaw,pitch,age,pathLength,peak;
         int pending=-1;
@@ -51,9 +50,8 @@ namespace Kitawolf.Yard
             if(liveOpenXR){
                 next=new InputAction(binding:"<XRController>{RightHand}/primaryButton");
                 prev=new InputAction(binding:"<XRController>{LeftHand}/primaryButton");
-                go=new InputAction(binding:"<XRController>{RightHand}/triggerPressed");
                 reset=new InputAction(binding:"<XRController>{LeftHand}/triggerPressed");
-                next.Enable();prev.Enable();go.Enable();reset.Enable();
+                grip.Enable();second.Enable();next.Enable();prev.Enable();reset.Enable();
                 var systems=new List<XRInputSubsystem>();
                 SubsystemManager.GetSubsystems(systems);
                 foreach(var system in systems) if(system.running)
@@ -71,7 +69,7 @@ namespace Kitawolf.Yard
         void OnDestroy(){
             Application.onBeforeRender-=TrackEye;
             ReleaseDevices();
-            next?.Dispose();prev?.Dispose();go?.Dispose();reset?.Dispose();
+            grip.Dispose();second.Dispose();next?.Dispose();prev?.Dispose();reset?.Dispose();
 
         }
         void ReleaseDevices(){
@@ -86,7 +84,7 @@ namespace Kitawolf.Yard
             var copy=stations[i]=Instantiate(templates[i],Site(i),Facing(i));
             copy.name=Names[i]+" / inspect my FSM";
             copy.gameObject.SetActive(true);
-            pointer=hand=Home+Vector3.right*(i==2?-.36f:i==5||i==7?.31f:0);
+            pointer=hand=Home+Vector3.right*(i==2?-.36f:i==4 && rune!=1?-.2f:i==5||i==7?.31f:0);
             other=Home+Vector3.left*.31f;
             last=note="";
             trace.sharedMaterial=copy.accent;
@@ -94,9 +92,11 @@ namespace Kitawolf.Yard
             release=Vector3.zero;
             age=pathLength=clock=peak=0;
             guided=started=missing=false;
+            score=-1;
+            Prepare();
         }
         void Visit(int i){
-            if(Station!=i)Fresh();
+            if(Station!=i){Fresh();rune=0;}
             Station=i;
             Fresh();
             yaw=(i-3)*45;pitch=i==3?18:9;
@@ -109,7 +109,7 @@ namespace Kitawolf.Yard
         }
         void Practice(bool guide){
             Visit(Station);
-            started=true;guided=guide;
+            started=true;guided=guide;held=true;
         }
         void Walk(Keyboard kb,Mouse m){
             if(m!=null && m.rightButton.isPressed){
@@ -141,6 +141,7 @@ namespace Kitawolf.Yard
         void XR(){
             head=InputSystem.GetDevice<XRHMD>();
             if(head==null || !head.isTracked.isPressed || !XRSettings.isDeviceActive){
+                if(floorReady){floorReady=false;Fresh();waitForOpen=true;right.gameObject.SetActive(false);left.gameObject.SetActive(false);}
                 Active.sign.text="Waiting for your headset";return;
             }
             TrackEye();
@@ -151,10 +152,11 @@ namespace Kitawolf.Yard
                 if(!floorReady){Active.sign.text="Use floor tracking";return;}
                 Visit(Station);
             }
-            if(next.WasPressedThisFrame())Visit((Station+1)%8);
-            if(prev.WasPressedThisFrame())Visit((Station+7)%8);
-            if(reset.WasPressedThisFrame())Fresh();
-            if(go.WasPressedThisFrame())Practice(false);
+            if(next.WasPressedThisFrame()){Visit((Station+1)%8);waitForOpen=true;}
+            if(prev.WasPressedThisFrame()){Visit((Station+7)%8);waitForOpen=true;}
+            if(reset.WasPressedThisFrame()){rune=0;Fresh();waitForOpen=true;}
+            Grasp((grip.IsPressed() || grip.WasPressedThisFrame()) &&
+                (!Pair || second.IsPressed() || second.WasPressedThisFrame()));
         }
         void Update(){
             if(blocked)return;
@@ -174,7 +176,7 @@ namespace Kitawolf.Yard
                     if(kb.tKey.wasPressedThisFrame)missing=!missing;
                 }
                 if(key>=0 && key<8)Visit(key);
-                if(key==8)Visit(Station);
+                if(key==8){rune=0;Visit(Station);}
                 if(key==9||key==10)Practice(key==9);
                 Walk(kb,m);
             }
@@ -185,6 +187,10 @@ namespace Kitawolf.Yard
                 if(!liveOpenXR && clock>.35f){
                     if(guided){if(clock>.51f)Guide(clock-.51f);}else Manual(kb,m);
                 }
+            }
+            if(!liveOpenXR && started && Station==3){
+                if(guided && last=="Let go" && age>.08f)Grasp(false);
+                if(!guided && m!=null && m.leftButton.wasReleasedThisFrame)Grasp(false);
             }
             if(!liveOpenXR){Feed(r,hand,!missing);Feed(l,other,true);}
         }
@@ -197,7 +203,7 @@ namespace Kitawolf.Yard
             }
             if(Station==5||Station==7){
                 bool pull=kb!=null && kb.cKey.isPressed;
-                pointer=Home+new Vector3(Station==5 && pull?.04f:.31f,0,Station==7 && pull?-.42f:0);
+                pointer=Home+new Vector3(Station==5 && pull?.13f:.31f,0,Station==7 && pull?-.42f:0);
                 other=Vector3.MoveTowards(other,new Vector3(-pointer.x,pointer.y,pointer.z),Time.unscaledDeltaTime*1.6f);
             }
             hand=Vector3.MoveTowards(hand,pointer,Time.unscaledDeltaTime*3);
@@ -205,14 +211,15 @@ namespace Kitawolf.Yard
         void Guide(float t){
             float stroke=t<.55f?Mathf.Lerp(0,-.29f,t/.55f):Mathf.Lerp(-.29f,.38f,(t-.55f)/.39f);
             switch(Station){
-                case 0:missing=t>.35f && t<1.25f;break;
+                case 0:hand.x=Mathf.Sin(t*4)*.22f;missing=t>.35f && t<1.25f;break;
                 case 1:hand.x=stroke;break;
-                case 2:hand.x=Mathf.Lerp(-.36f,.36f,t/.8f);break;
+                case 2:hand.x=Mathf.Lerp(-.36f,.36f,(t-.55f)/.58f);break;
                 case 3:hand.z=Home.z+stroke;break;
-                case 4:case 6:
+                case 4:hand=Home+Pattern(rune,Mathf.Clamp01((age-.2f)/1.12f));break;
+                case 6:
                     float a=Mathf.Clamp01((age-.2f)/1.12f)*Mathf.PI*2;
                     hand=Home+new Vector3(.21f*Mathf.Sin(a),.21f-.21f*Mathf.Cos(a),0);break;
-                case 5: hand.x=Mathf.Lerp(.31f,.04f,t/.29f);other.x=-hand.x;break;
+                case 5: hand.x=Mathf.Lerp(.31f,.13f,t/.22f);other.x=-hand.x;break;
                 case 7: hand.z=other.z=Mathf.Lerp(.54f,.12f,t/.32f);break;
             }
         }
@@ -230,6 +237,7 @@ namespace Kitawolf.Yard
 
         void Launch(){
             var ball=Active.body;
+            ball.position=Active.ball.position;
             foreach(var pin in Active.pins)pin.GetComponent<Rigidbody>().isKinematic=false;
             ball.isKinematic=false;
             ball.maxAngularVelocity=110;
@@ -255,23 +263,30 @@ namespace Kitawolf.Yard
             if(entered){
                 Debug.Log("YARD "+Names[Station]+" -> "+state);
                 age=0;last=state;
-                if(state=="Replay"||state=="Repeat")trace.positionCount=0;
+                if(state=="Replay"||state=="Repeat"){trace.positionCount=0;previous=first;}
             }
             age+=Time.deltaTime;
-            string cue=liveOpenXR?liveTips[Station]:started?(guided?"Watch the guide":"Your turn"):"Press Enter to try";
-            if(Station==0 && !liveOpenXR)cue=valid?"Tracked":"Tracking lost";
-            if(Station==1 && !liveOpenXR && started && a.Read("speed") is float measured)cue=measured.ToString("0.00")+" m/s";
-            if(Station==6 && (state=="Success"||state=="Interrupted") && a.Read("errorMetres") is float rms)cue=rms.ToString("0.000")+" m RMS";
-            string words=state+"\n"+cue;
-            if(a.sign.text!=words)a.sign.text=words;
-            if(a.bat)a.bat.SetPositionAndRotation(right.position,right.rotation);
+            if(liveOpenXR && held && Station!=0 && (!valid || Pair && !left.gameObject.activeSelf)){
+                Fresh();waitForOpen=true;return;
+            }
+            Gear(a,state,valid);
+            if(a!=Active)return;
+            Display(a,state,valid);
+            if((state=="Success" || state=="Miss" || state=="Interrupted") && age>2.1f && (!liveOpenXR || !held)){
+                if(Station==4 && state=="Success")rune=(rune+1)%3;
+                if(liveOpenXR || Station==2 || Station==3 || Station==4){
+                    if(guided && Station==4 && state=="Success" && rune!=0) Practice(true);
+                    else Fresh();
+                    return;
+                }
+            }
             if(a.ballShadow && a.ball){
                 var pos=a.ball.localPosition;
                 a.ballShadow.localPosition=new Vector3(pos.x,.047f,pos.z);
                 a.ballShadow.gameObject.SetActive(pos.y>0);
             }
             if(Station==3){
-                if(state=="Practice" && reader.Read("velocity") is Vector3 velocity && velocity.z>peak){
+                if((state=="Practice" || state=="Let go") && reader.Read("velocity") is Vector3 velocity && velocity.z>peak){
                     peak=velocity.z;release=velocity;
                 }
                 if(a.body.position.y<-2 && !a.body.isKinematic)a.body.isKinematic=true;
@@ -298,18 +313,20 @@ namespace Kitawolf.Yard
                     bool match=Station==4 || (a.Read("errorMetres") is float error && error>=0 && error<.165f);
                     bool ok=pathLength>.32f && match;
                     if(Station==4){
-                        aim=rig.InverseTransformDirection(previous-first)*2.6f;
+                        score=Fit(trace,rune);
+                        ok &= score>=.89f;
+                        aim=rig.InverseTransformDirection(previous-first);
                         aim.z=0;
                     }
                     Debug.Log("YARD path "+pathLength+" error "+a.Read("errorMetres"));
-                    if(!ok)note="Try a bigger loop. Take 1.5 seconds to draw it.";
+                    if(!ok)note=Station==4?"Follow the outline and finish where you started.":"Try a bigger loop. Take 1.5 seconds to draw it.";
                     a.Send(ok?"VALID":"RETRY");
                 }
                 if(state=="Cast"){
                     a.ball.gameObject.SetActive(true);
                     a.ball.localPosition=Vector3.Lerp(new Vector3(0,1.23f,.58f),a.gate.localPosition+aim,age/.68f);
                     if(age>=.68f){
-                        bool hit=aim.magnitude<.73f;
+                        bool hit=aim.magnitude<.16f;
                         if(!hit)note="You missed. Try finishing closer to where you started.";
                         a.ball.gameObject.SetActive(false);
                         a.Send(hit?"HIT":"MISS");
@@ -319,11 +336,10 @@ namespace Kitawolf.Yard
             if(state!="Success")return;
             float t=Mathf.Clamp01(age);
             switch(Station){
-                case 2:
-                    if(a.Read("relativeVelocity") is Vector3 impact)
-                        a.ball.localPosition=new Vector3(Mathf.Clamp(impact.x,-1,1)*t,1.23f+4*t*(1-t)-1.1f*t*t,.54f+4*t);
+                case 4:case 6:
+                    a.gate.localRotation=Quaternion.Euler(80*t,0,0);
+                    if(Station==4 && rune==2)a.pattern.transform.localScale=Vector3.one*(1+.18f*Mathf.Sin(age*9));
                     break;
-                case 4:case 6:a.gate.localRotation=Quaternion.Euler(80*t,0,0);break;
                 case 5:a.gate.localPosition=new Vector3(0,1.2f+2.35f*t,3);break;
                 case 7:
                     a.gate.localPosition=new Vector3(0,.22f+.04f*Mathf.Sin(t*6),3.3f+1.6f*t);

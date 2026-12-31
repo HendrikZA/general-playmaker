@@ -72,6 +72,15 @@ namespace Kitawolf.Yard.Editor
             }
             node.Actions=node.Actions.Append(action).ToArray();
         }
+        public void BindBall()
+        {
+            var input=((XRToolContact)action).ball;
+            input.UseVariable=true;
+            input.SetName("ball");
+            var centre=new FsmVector3();
+            centre.SetName("ball");
+            bindings["ball"]=centre;
+        }
         public void Set(string key,object value)
         {
             var field=action.GetType().GetField(key);

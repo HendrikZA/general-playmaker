@@ -20,7 +20,8 @@ namespace Kitawolf.Yard.Editor
             g.State("Practice");
             if(station==0) g.State("Paused");
             if(station==4 || station==6) g.State(station==4?"Replay":"Repeat");
-            if(station==3) g.State("Rolling");
+            if(station==3){g.State("Let go");g.State("Rolling");}
+            if(station==5) g.State("Meet");
             if(station==4 || station==6) g.State("Check");
             if(station==4) g.State("Cast");
             g.State("Success");
@@ -43,10 +44,10 @@ namespace Kitawolf.Yard.Editor
                     break;
                 case 2:
                     g.Action("XRToolContact");
-                    g.Set("offset",Vector3.up*.1f);
-                    g.Set("ball",new Vector3(0,1.23f,.54f));
+                    g.Set("offset",Vector3.up*.26f);
+                    g.BindBall();
                     g.Set("ballRadius",.06f);
-                    g.Set("toolRadius",.04f);
+                    g.Set("toolRadius",.135f);
                     g.Route("contact","HIT","Success");
                     g.Action("XRSendHapticPulse","Success");
                     g.Set("amplitude",0f); // Exercise the unavailable branch without vibrating hardware.
@@ -54,7 +55,8 @@ namespace Kitawolf.Yard.Editor
                 case 3:
                     g.Action("XRWatchSwingPhases");
                     g.Set("direction","Forward");
-                    g.Route("followThrough","RELEASE","Rolling");
+                    g.Route("followThrough","FOLLOW THROUGH","Let go");
+                    g.Edge("Let go","RELEASE","Rolling");
                     g.Edge("Rolling","HIT","Success");
                     g.State("Miss");
                     g.Edge("Rolling","MISS","Miss");
@@ -89,7 +91,9 @@ namespace Kitawolf.Yard.Editor
                     break;
                 case 5:
                     g.Action("XRPairedGesture");
-                    g.Route("gesture","CLAP","Success");
+                    g.Route("gesture","CLAP","Meet");
+                    g.Edge("Meet","TOUCH","Success");
+                    g.Edge("Meet","APART","Practice");
                     break;
             }
         }

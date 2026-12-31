@@ -5,6 +5,10 @@ namespace Kitawolf.Yard
     public abstract class YardBridge : MonoBehaviour
     {
         public Material accent;
+        public TextMesh meter;
+        public Transform[] lights, instruments;
+        public LineRenderer pattern;
+        public abstract void SetBall(Vector3 centre);
         public Transform ballShadow, ball, bat, gate;
         public Transform[] pins;
         public abstract string State { get; }

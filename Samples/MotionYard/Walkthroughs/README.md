@@ -1,20 +1,20 @@
 # Motion Yard | Open up the examples
 
-Pick a picture to try that exercise. Click the diagram beside it for a closer look at the FSM. Each picture shows the left eye in Unity using the Quest 3 profile in Meta XR Simulator. The diagrams come from the saved PlayMaker prefabs.
+Pick a picture to try that exercise. Click the diagram beside it for a closer look at the FSM. These pictures show Unity running the desktop guides with synthetic input. The diagrams show how the states connect. Use the left board for the next step and the right one to see what changed.
 
-If you enjoyed [Bowling](04.md), try [Stroke](02.md) next. Both use the same action. Can you spot which direction changed? For a first look at how events work, [Signal](01.md) is the easiest one to follow.
+I'd start with [Signal](01.md) to see an event change a state. Then try [Bowling](04.md) to see why finishing the swing is only half the job.
 
 [Set up Motion Yard](../README.md#first-five-minutes) · [What we've tested](../README.md#verification)
 
-| Station | Simulated left eye | Saved FSM transitions |
+| Station | Desktop guide | Saved FSM transitions |
 | --- | --- | --- |
-| [01 Signal](01.md) | [![Signal PM2](Media/01.jpg)](01.md) | [![Signal graph](Media/01.png)](Media/01.png) |
+| [01 Signal](01.md) | [![Signal PM1](Media/01.jpg)](01.md) | [![Signal graph](Media/01.png)](Media/01.png) |
 | [02 Stroke](02.md) | [![Stroke PM1](Media/02.jpg)](02.md) | [![Stroke graph](Media/02.png)](Media/02.png) |
 | [03 Paddle](03.md) | [![Paddle PM1](Media/03.jpg)](03.md) | [![Paddle graph](Media/03.png)](Media/03.png) |
-| [04 Bowling](04.md) | [![Bowling PM2](Media/04.jpg)](04.md) | [![Bowling graph](Media/04.png)](Media/04.png) |
+| [04 Bowling](04.md) | [![Bowling PM1](Media/04.jpg)](04.md) | [See the release states](04.md) |
 | [05 Air ink](05.md) | [![Air ink PM1](Media/05.jpg)](05.md) | [![Air ink graph](Media/05.png)](Media/05.png) |
-| [06 Clap](06.md) | [![Clap PM2](Media/06.jpg)](06.md) | [![Clap graph](Media/06.png)](Media/06.png) |
-| [07 Echo](07.md) | [![Echo PM2](Media/07.jpg)](07.md) | [![Echo graph](Media/07.png)](Media/07.png) |
+| [06 Clap](06.md) | [![Clap PM1](Media/06.jpg)](06.md) | [See the hand check](06.md) |
+| [07 Echo](07.md) | [![Echo PM1](Media/07.jpg)](07.md) | [![Echo graph](Media/07.png)](Media/07.png) |
 | [08 Row](08.md) | [![Row PM1](Media/08.jpg)](08.md) | [![Row graph](Media/08.png)](Media/08.png) |
 
 ## Back for another go?
@@ -66,13 +66,9 @@ To make a marker follow your hand, put it under **Tracking origin**. Apply the p
 1. Stop Play in your XR test project. In XR Plug-in Management, enable OpenXR for Windows Standalone and initialise XR at startup. Add the Oculus Touch and Meta Quest Touch Plus profiles. We also had Touch Pro enabled. Resolve Unity's project validation issues.
 2. Start Meta XR Simulator. We launched Unity with `XR_RUNTIME_JSON` pointing to the installed `meta_openxr_simulator.json` for that editor process only. You can leave the global runtime switch off. Choose Meta Quest 3, turn on the headset and both Controller inputs and leave Point & Click off for now.
 3. Tick **Live Open XR** on Motion Yard before pressing Play. Check for floor tracking, a tracked headset and two tracked controllers. Start near the calibrated centre facing forward. Click the simulator viewport. Try **WASD** to move the headset and the arrow keys or a right drag to turn. Check **Inputs binding** for your mappings.
-4. Pick the hand you want to control. On our setup **B** was A/X and **T** was the index trigger. Try **T** on the right hand at Bowling and look for **Practice**. The left trigger resets. The right primary button goes to the next station and the left goes back. There's no continuous stick movement. Desktop Guide and Try are off in this mode.
+4. Pick the hand you want to control. Look up the grip binding (ours was **U**) and choose the right controller. Hold its grip for Practice. The left trigger resets. The right primary button goes to the next station and the left goes back. There's no continuous stick movement. Desktop Guide and Try are off in this mode.
 5. To go back to desktop, stop Play and close the simulator-enabled editor. Start Unity normally with XR loading off and untick **Live Open XR**.
 
 One mouse makes it tricky to move both hands independently. If you try a headset, clear your play space, stay inside your boundary and keep the controllers apart. Don't block tracking to test Signal.
 
-## How far did we get?
-
-Both editors passed all eight desktop guides and all eight automated keyboard and mouse attempts. We also checked 16 resets and eight menu selections in each editor. The saved graphs agreed across both versions. Each set has 35 named station states, 31 transitions and 13 action placements, excluding the entry markers and shared reader.
-
-In Meta XR Simulator v210.0.0 we used a simulated Quest 3 at 1.70 m and two tracked Touch Plus controllers. The trigger started Practice at Bowling and Signal in PM2 and Row in PM1. An automatic tour started Practice at all eight stations in both editors. Air ink and Echo rejected empty paths. We haven't confirmed every gesture or travel control in the simulator. We haven't tested a physical Quest, haptics, comfort or Android performance. [See the full results](../README.md#verification).
+[See what we've tested](../README.md#verification)

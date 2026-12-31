@@ -46,8 +46,8 @@ namespace Kitawolf.Yard.Editor
                 instance.transform.SetPositionAndRotation(TrainingYard.Site(i),TrainingYard.Facing(i));
                 yard.stations[i]=instance.GetComponent<YardBridge>();
             }
-            yard.right=Orb(yard.rig,"Right hand",0,1,0,.067f,yard.trim);
-            yard.left=Orb(yard.rig,"Left hand",0,1,0,.067f,yard.warm);
+            yard.right=studio.Glove(1);
+            yard.left=studio.Glove(-1);
             yard.trace=yard.gameObject.AddComponent<LineRenderer>();
             yard.trace.sharedMaterial=yard.trim;
             yard.trace.widthMultiplier=.024f;

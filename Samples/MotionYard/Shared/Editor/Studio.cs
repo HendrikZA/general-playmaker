@@ -217,19 +217,21 @@ namespace Kitawolf.Yard.Editor
                 Words(t,"0"+(i+1)+"   /   "+t.name.ToUpperInvariant(),-1.76f,1.85f,2.345f,.163f).color=accent.color;
                 Words(t,TrainingYard.Actions[i],-1.76f,1.61f,2.344f,.119f);
                 b.sign=Words(t,"Ready",-1.76f,1.29f,2.345f,.114f);
+                Equipment(b,i);
                 Shadow(t,-1.76f,2.4f,1.6f,1);
                 if(i==0 || i==1){
+                    b.lights=new Transform[5];
                     for(int j=-2;j<=2;j++){
                         float h=i==0?1.4f+j*.34f:1.05f;
                         Box(t,"Stela",j*.41f,h/2,3.2f,.33f,h,.35f,navy);
-                        Box(t,"Marker",j*.41f,h,3.2f,.34f,.11f,.36f,accent);
+                        b.lights[j+2]=Box(t,"Marker",j*.41f,h,3.2f,.34f,.11f,.36f,accent);
                     }
                 }
                 if(i==2){
                     b.ball=Orb(t,"Ball",0,1.23f,.54f,.12f,yard.warm);
                     b.bat=Group(t,"Paddle",new Vector3(-.33f,1.13f,.54f));
                     Box(b.bat,"Grip",0,-.035f,0,.032f,.16f,.033f,wood);
-                    Egg(b.bat,new Vector3(0,.10f,0),new Vector3(.038f,.21f,.19f),accent);
+                    Racket(b.bat,accent);
                     Box(t,"Net",0,.44f,3.3f,2.45f,.86f,.075f,teal);
                     Box(t,"Tape",0,.88f,3.3f,2.5f,.06f,.1f,marble);
                     for(int j=-5;j<=5;j++) Box(t,"String",j*.21f,.45f,3.255f,.013f,.77f,.012f,navy);
@@ -289,7 +291,7 @@ namespace Kitawolf.Yard.Editor
                     Box(t,"Trim",side*1.07f,.05f,7.8f,.053f,.09f,15,b.accent);
                 }
                 for(int j=-2;j<=2;j++)Box(t,"Sight",j*.25f,.044f,3-Mathf.Abs(j)*.16f,.055f,.003f,.055f,navy).Rotate(0,45,0);
-                b.ball=Orb(t,"Ball",0,.155f,.65f,.22f,navy);
+                b.ball=Orb(t,"Ball",.99f,1.04f,1.45f,.22f,navy);
                 foreach(int j in new[]{-1,0,1})Orb(b.ball,"Grip",j*.124f,.42f,j==0?-.23f:.06f,.11f,b.accent);
                 b.ball.gameObject.AddComponent<SphereCollider>();
                 b.body=b.ball.gameObject.AddComponent<Rigidbody>();
