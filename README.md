@@ -23,7 +23,15 @@ Build controller-driven finite state machines in Unity with ten free, MIT-licens
 
 Start with a fresh project and the matching licensed PlayMaker version. **Copy only one modern Runtime folder.** Leave the offline test doubles, other PlayMaker version and legacy scripts outside the project. The guides cover setup, example FSMs, local test commands and device checks.
 
-Neither preview has been validated with Meta XR Simulator, a live Quest OpenXR runtime, Android builds or physical headsets. A successful haptic request alone cannot verify vibration. Badges summarize the recorded checks and are updated manually.
+## Motion Yard v0.1.0 | Simulator-tested preview
+
+[Build the courtyard](Samples/MotionYard/README.md) · [Eight illustrated walkthroughs](Samples/MotionYard/Walkthroughs/README.md) · [Test results](Samples/MotionYard/README.md#verification)
+
+Watch a bowling release, draw a spell or move both oars, then inspect the PlayMaker graph behind each exercise.
+
+[<img src="Samples/MotionYard/Walkthroughs/Media/04.jpg" alt="Bowling in Meta XR Simulator, Quest 3 profile" width="420">](Samples/MotionYard/Walkthroughs/04.md)
+
+Both editions passed all eight desktop exercises with synthetic input. We also ran the courtyard in Meta XR Simulator v210 with a simulated Quest 3 and two Touch Plus controllers. **Physical Quest headsets, Android performance and vibration remain unverified.** [Share headset feedback](https://github.com/HendrikZA/general-playmaker/issues) with your device, Unity and PlayMaker versions, station and steps.
 
 ## Motion projects
 

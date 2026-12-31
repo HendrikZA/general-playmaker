@@ -1,0 +1,394 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.XR;
+using UnityEngine.XR;
+using XRController=UnityEngine.InputSystem.XR.XRController;
+using CommonUsages=UnityEngine.InputSystem.CommonUsages;
+using System.Collections.Generic;
+
+namespace Kitawolf.Yard
+{
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public sealed class TrainingYard : MonoBehaviour
+    {
+        public static readonly string[] Names={"Signal","Stroke","Paddle","Bowling","Air ink","Clap","Echo","Row"};
+        public static readonly string[] Palette={"63EDCE","FFD06B","FF9377","7EDFFF","FFAB46","BEF37D","DAA4FF","58F5FF"};
+        public static readonly string[] Actions={"XROnTrackingChanged","XRWatchSwingPhases","XRToolContact","XRWatchSwingPhases","XRMotionPath","XRPairedGesture","XRMotionPath","XRPairedGesture"};
+        readonly string[] tips={"T twice to lose and recover tracking","Drag left, then sweep right past centre","Drag across centre from the left","Drag down, then up past centre to release","Draw for 1.5 s and close the loop to aim at the centre","Hold C to bring both hands together","Repeat the same loop twice, 1.5 seconds each","Hold C to pull both oars back"};
+        readonly string[] liveTips={"Regain tracking after loss","Sweep left then right","Move right through ball","Swing back then forward","Close a 1.5 s loop","Bring hands together","Repeat a 1.5 s loop","Pull both hands back"};
+        public YardBridge[] stations;
+        public YardBridge reader;
+        public Transform rig,right,left;
+        public Camera eye;
+        public LineRenderer trace;
+        public Material warm,trim,chalk;
+        public bool liveOpenXR;
+        public YardBridge Active=>stations[Station];
+        public int Station{get;private set;}
+        public static Quaternion Facing(int i)=>Quaternion.Euler(0,(i-3)*45,0);
+        public static Vector3 Site(int i)=>Facing(i)*Vector3.forward*8;
+        readonly YardBridge[] templates=new YardBridge[8];
+        XRController r,l;
+        XRHMD head;
+        InputAction next,prev,go,reset;
+        bool blocked,started,guided,missing;
+        float clock,yaw,pitch,age,pathLength,peak;
+        int pending=-1;
+        string last="",note="";
+        Vector3 hand,other,pointer,previous,release,first,aim;
+        bool floorReady;
+        static readonly Vector3 Home=new Vector3(0,1.13f,.54f);
+        static bool Foreign(XRController a,XRController own)=>a!=null && a!=own;
+        void Start(){
+            for(int i=0;i<8;i++){
+                var source=stations[i];
+                source.gameObject.SetActive(false);
+                templates[i]=Instantiate(source);
+                templates[i].name=Names[i]+" / reset template";
+                source.gameObject.SetActive(true);
+            }
+            if(liveOpenXR){
+                next=new InputAction(binding:"<XRController>{RightHand}/primaryButton");
+                prev=new InputAction(binding:"<XRController>{LeftHand}/primaryButton");
+                go=new InputAction(binding:"<XRController>{RightHand}/triggerPressed");
+                reset=new InputAction(binding:"<XRController>{LeftHand}/triggerPressed");
+                next.Enable();prev.Enable();go.Enable();reset.Enable();
+                var systems=new List<XRInputSubsystem>();
+                SubsystemManager.GetSubsystems(systems);
+                foreach(var system in systems) if(system.running)
+                    system.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor);
+                Application.onBeforeRender+=TrackEye;
+            }else{
+                if(InputSystem.GetDevice<XRHMD>()!=null || XRSettings.isDeviceActive || XRController.leftHand!=null || XRController.rightHand!=null){
+                    blocked=true;return;
+                }
+                r=InputSystem.AddDevice<XRController>();InputSystem.SetDeviceUsage(r,CommonUsages.RightHand);
+                l=InputSystem.AddDevice<XRController>();InputSystem.SetDeviceUsage(l,CommonUsages.LeftHand);
+            }
+            Visit(3);
+        }
+        void OnDestroy(){
+            Application.onBeforeRender-=TrackEye;
+            ReleaseDevices();
+            next?.Dispose();prev?.Dispose();go?.Dispose();reset?.Dispose();
+
+        }
+        void ReleaseDevices(){
+            if(r!=null && r.added)InputSystem.RemoveDevice(r);
+            if(l!=null && l.added)InputSystem.RemoveDevice(l);
+        }
+        void Fresh(){
+            int i=Station;
+            var old=Active;
+            old.gameObject.SetActive(false);
+            Destroy(old.gameObject);
+            var copy=stations[i]=Instantiate(templates[i],Site(i),Facing(i));
+            copy.name=Names[i]+" / inspect my FSM";
+            copy.gameObject.SetActive(true);
+            pointer=hand=Home+Vector3.right*(i==2?-.36f:i==5||i==7?.31f:0);
+            other=Home+Vector3.left*.31f;
+            last=note="";
+            trace.sharedMaterial=copy.accent;
+            trace.positionCount=0;
+            release=Vector3.zero;
+            age=pathLength=clock=peak=0;
+            guided=started=missing=false;
+        }
+        void Visit(int i){
+            if(Station!=i)Fresh();
+            Station=i;
+            Fresh();
+            yaw=(i-3)*45;pitch=i==3?18:9;
+            if(!liveOpenXR)eye.transform.localPosition=new Vector3(0,1.65f,i==3?-2.05f:-1.13f);
+            rig.SetPositionAndRotation(Site(i),Facing(i));
+            if(liveOpenXR && head!=null){
+                var offset=rig.rotation*head.centerEyePosition.ReadValue();
+                rig.position-=new Vector3(offset.x,0,offset.z);
+            }
+        }
+        void Practice(bool guide){
+            Visit(Station);
+            started=true;guided=guide;
+        }
+        void Walk(Keyboard kb,Mouse m){
+            if(m!=null && m.rightButton.isPressed){
+                var delta=m.delta.ReadValue();
+                yaw+=delta.x*.15f;
+                pitch=Mathf.Clamp(pitch-delta.y*.15f,-70,76);
+            }
+            eye.transform.rotation=Quaternion.Euler(pitch,yaw,0);
+            if(kb==null)return;
+            var axis=new Vector3(kb.dKey.ReadValue()-kb.aKey.ReadValue(),0,kb.wKey.ReadValue()-kb.sKey.ReadValue());
+            var target=Vector3.ClampMagnitude(new Vector3(eye.transform.position.x,0,eye.transform.position.z)+Quaternion.Euler(0,yaw,0)*axis.normalized*2.7f*Time.unscaledDeltaTime,8.45f);
+            // Keep walkers on the clear inner promenade, outside the equipment.
+            for(int i=0;i<8;i++){
+                var point=Site(i)+Facing(i)*new Vector3(-1.76f,0,2.41f);
+                if((target-point).sqrMagnitude<1.15f)return;
+            }
+            rig.position=target-rig.rotation*new Vector3(0,0,eye.transform.localPosition.z);
+            if(kb.eKey.wasPressedThisFrame){
+                int best=0;
+                for(int i=1;i<8;i++)if((target-Site(i)).sqrMagnitude<(target-Site(best)).sqrMagnitude)best=i;
+                Visit(best);
+            }
+        }
+        void TrackEye(){
+            if(head==null || !head.added || !head.isTracked.isPressed)return;
+            eye.transform.localPosition=head.centerEyePosition.ReadValue();
+            eye.transform.localRotation=head.centerEyeRotation.ReadValue();
+        }
+        void XR(){
+            head=InputSystem.GetDevice<XRHMD>();
+            if(head==null || !head.isTracked.isPressed || !XRSettings.isDeviceActive){
+                Active.sign.text="Waiting for headset";return;
+            }
+            TrackEye();
+            if(!floorReady){
+                var systems=new List<XRInputSubsystem>();
+                SubsystemManager.GetSubsystems(systems);
+                foreach(var system in systems)if(system.running && (system.GetTrackingOriginMode() & TrackingOriginModeFlags.Floor)!=0)floorReady=true;
+                if(!floorReady){Active.sign.text="Floor tracking required";return;}
+                Visit(Station);
+            }
+            if(next.WasPressedThisFrame())Visit((Station+1)%8);
+            if(prev.WasPressedThisFrame())Visit((Station+7)%8);
+            if(reset.WasPressedThisFrame())Fresh();
+            if(go.WasPressedThisFrame())Practice(false);
+        }
+        void Update(){
+            if(blocked)return;
+            var kb=Keyboard.current;
+            var m=Mouse.current;
+            if(liveOpenXR){XR();if(!floorReady)return;}
+            else{
+                if(InputSystem.GetDevice<XRHMD>()!=null || XRSettings.isDeviceActive || Foreign(XRController.rightHand,r)||Foreign(XRController.leftHand,l)){
+                    blocked=true;ReleaseDevices();return;
+                }
+                int key=pending;pending=-1;
+                if(kb!=null){
+                    for(int i=0;i<8;i++)if(kb[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)key=i;
+                    if(kb.rKey.wasPressedThisFrame)key=8;
+                    if(kb.spaceKey.wasPressedThisFrame)key=9;
+                    if(kb.enterKey.wasPressedThisFrame)key=10;
+                    if(kb.tKey.wasPressedThisFrame)missing=!missing;
+                }
+                if(key>=0 && key<8)Visit(key);
+                if(key==8)Visit(Station);
+                if(key==9||key==10)Practice(key==9);
+                Walk(kb,m);
+            }
+            if(started){
+                float before=clock;
+                clock+=Mathf.Min(Time.unscaledDeltaTime,.055f);
+                if(before<.35f && clock>=.35f)Active.Begin();
+                if(!liveOpenXR && clock>.35f){
+                    if(guided){if(clock>.51f)Guide(clock-.51f);}else Manual(kb,m);
+                }
+            }
+            if(!liveOpenXR){Feed(r,hand,!missing);Feed(l,other,true);}
+        }
+        void Manual(Keyboard kb,Mouse m){
+            if(m!=null && m.leftButton.isPressed){
+                var p=m.position.ReadValue();
+                float x=Mathf.Clamp((p.x/Screen.width-.5f)*1.6f,-.6f,.6f);
+                float y=Mathf.Clamp((p.y/Screen.height-.5f)*1.45f,-.39f,.49f);
+                pointer=Home+(Station==3?new Vector3(x*.35f,0,y):new Vector3(x,y,0));
+            }
+            if(Station==5||Station==7){
+                bool pull=kb!=null && kb.cKey.isPressed;
+                pointer=Home+new Vector3(Station==5 && pull?.04f:.31f,0,Station==7 && pull?-.42f:0);
+                other=Vector3.MoveTowards(other,new Vector3(-pointer.x,pointer.y,pointer.z),Time.unscaledDeltaTime*1.6f);
+            }
+            hand=Vector3.MoveTowards(hand,pointer,Time.unscaledDeltaTime*3);
+        }
+        void Guide(float t){
+            float stroke=t<.55f?Mathf.Lerp(0,-.29f,t/.55f):Mathf.Lerp(-.29f,.38f,(t-.55f)/.39f);
+            switch(Station){
+                case 0:missing=t>.35f && t<1.25f;break;
+                case 1:hand.x=stroke;break;
+                case 2:hand.x=Mathf.Lerp(-.36f,.36f,t/.8f);break;
+                case 3:hand.z=Home.z+stroke;break;
+                case 4:case 6:
+                    float a=Mathf.Clamp01((age-.2f)/1.12f)*Mathf.PI*2;
+                    hand=Home+new Vector3(.21f*Mathf.Sin(a),.21f-.21f*Mathf.Cos(a),0);break;
+                case 5: hand.x=Mathf.Lerp(.31f,.04f,t/.29f);other.x=-hand.x;break;
+                case 7: hand.z=other.z=Mathf.Lerp(.54f,.12f,t/.32f);break;
+            }
+        }
+        static void Feed(XRController device,Vector3 position,bool valid)
+        {
+            using(StateEvent.From(device,out var e))
+            {
+                device.isTracked.WriteValueIntoEvent(valid?1f:0f,e);
+                device.trackingState.WriteValueIntoEvent(valid?3:0,e);
+                device.devicePosition.WriteValueIntoEvent(position,e);
+                device.deviceRotation.WriteValueIntoEvent(Quaternion.identity,e);
+                InputSystem.QueueEvent(e);
+            }
+        }
+
+        void Launch(){
+            var ball=Active.body;
+            foreach(var pin in Active.pins)pin.GetComponent<Rigidbody>().isKinematic=false;
+            ball.isKinematic=false;
+            ball.maxAngularVelocity=110;
+            float speed=Mathf.Clamp(peak*3.8f,4.7f,10);
+            var direction=Active.transform.TransformDirection(new Vector3(Mathf.Clamp(release.x/Mathf.Max(peak,.2f),-.22f,.22f),0,1).normalized);
+            ball.linearVelocity=direction*speed;
+            ball.angularVelocity=Vector3.Cross(Vector3.up,direction)*(speed/.11f);
+        }
+        void LateUpdate(){
+            if(blocked || !Active || liveOpenXR && !floorReady)return;
+            bool valid=reader.Read("poseValid") is true;
+            right.gameObject.SetActive(valid);
+            if(valid){
+                right.localPosition=(Vector3)reader.Read("position");
+                right.localRotation=(Quaternion)reader.Read("rotation");
+            }
+            var lc=XRController.leftHand;
+            left.gameObject.SetActive(lc!=null && lc.isTracked.isPressed && (liveOpenXR || Station==5 || Station==7));
+            if(lc!=null){left.localPosition=lc.devicePosition.ReadValue();left.localRotation=lc.deviceRotation.ReadValue();}
+            var a=Active;
+            string state=a.State??"Ready";
+            bool entered=state!=last;
+            if(entered){
+                Debug.Log("YARD "+Names[Station]+" -> "+state);
+                age=0;last=state;
+                if(state=="Replay"||state=="Repeat")trace.positionCount=0;
+            }
+            age+=Time.deltaTime;
+            string cue=liveOpenXR?liveTips[Station]:started?(guided?"Demonstration":"Your turn"):"Enter to practise";
+            if(Station==0 && !liveOpenXR)cue=valid?"Tracked":"Tracking lost";
+            if(Station==1 && !liveOpenXR && started && a.Read("speed") is float measured)cue=measured.ToString("0.00")+" m/s";
+            if(Station==6 && (state=="Success"||state=="Interrupted") && a.Read("errorMetres") is float rms)cue=rms.ToString("0.000")+" m RMS";
+            string words=state+"\n"+cue;
+            if(a.sign.text!=words)a.sign.text=words;
+            if(a.bat)a.bat.SetPositionAndRotation(right.position,right.rotation);
+            if(a.ballShadow && a.ball){
+                var pos=a.ball.localPosition;
+                a.ballShadow.localPosition=new Vector3(pos.x,.047f,pos.z);
+                a.ballShadow.gameObject.SetActive(pos.y>0);
+            }
+            if(Station==3){
+                if(state=="Practice" && reader.Read("velocity") is Vector3 velocity && velocity.z>peak){
+                    peak=velocity.z;release=velocity;
+                }
+                if(a.body.position.y<-2 && !a.body.isKinematic)a.body.isKinematic=true;
+                foreach(var p in a.pins)if(p.position.y<-2)p.GetComponent<Rigidbody>().isKinematic=true;
+                if(state=="Rolling"){
+                    if(entered)Launch();
+                    foreach(var pin in a.pins)
+                        if(Vector3.Dot(pin.up,Vector3.up)<.86f){a.Send("HIT");return;}
+                    if(age>5 || a.body.position.y<-1)a.Send("MISS");
+                }
+            }
+            if(Station==4 || Station==6){
+                if((state=="Practice" || state=="Replay" || state=="Repeat") && a.Read("position") is Vector3 p && trace.positionCount<512){
+                    Vector3 v=rig.TransformPoint(p);
+                    if(trace.positionCount==0 || Vector3.Distance(previous,v)>.008f){
+                        if(state=="Practice"){
+                            if(trace.positionCount==0)first=v;
+                            else pathLength+=Vector3.Distance(previous,v);
+                        }
+                        trace.SetPosition(trace.positionCount++,v);previous=v;
+                    }
+                }
+                if(state=="Check" && entered){
+                    bool match=Station==4 || (a.Read("errorMetres") is float error && error>=0 && error<.165f);
+                    bool ok=pathLength>.32f && match;
+                    if(Station==4){
+                        aim=rig.InverseTransformDirection(previous-first)*2.6f;
+                        aim.z=0;
+                    }
+                    Debug.Log("YARD path "+pathLength+" error "+a.Read("errorMetres"));
+                    if(!ok)note="Try again with a longer, repeatable path";
+                    a.Send(ok?"VALID":"RETRY");
+                }
+                if(state=="Cast"){
+                    a.ball.gameObject.SetActive(true);
+                    a.ball.localPosition=Vector3.Lerp(new Vector3(0,1.23f,.58f),a.gate.localPosition+aim,age/.68f);
+                    if(age>=.68f){
+                        bool hit=aim.magnitude<.73f;
+                        if(!hit)note="Missed the target. Finish closer to your starting point.";
+                        a.ball.gameObject.SetActive(false);
+                        a.Send(hit?"HIT":"MISS");
+                    }
+                }
+            }
+            if(state!="Success")return;
+            float t=Mathf.Clamp01(age);
+            switch(Station){
+                case 2:
+                    if(a.Read("relativeVelocity") is Vector3 impact)
+                        a.ball.localPosition=new Vector3(Mathf.Clamp(impact.x,-1,1)*t,1.23f+4*t*(1-t)-1.1f*t*t,.54f+4*t);
+                    break;
+                case 4:case 6:a.gate.localRotation=Quaternion.Euler(80*t,0,0);break;
+                case 5:a.gate.localPosition=new Vector3(0,1.2f+2.35f*t,3);break;
+                case 7:
+                    a.gate.localPosition=new Vector3(0,.22f+.04f*Mathf.Sin(t*6),3.3f+1.6f*t);
+                    for(int j=0;j<2;j++)a.oars[j].localRotation=Quaternion.Euler(0,(j*2-1)*Mathf.Lerp(-30,32,t),0);
+                    break;
+            }
+        }
+
+        static readonly Color Navy=new Color32(12,24,42,255);
+        static readonly Color Mint=new Color32(96,239,199,255);
+        static readonly Color Paper=new Color32(233,243,252,255);
+        static readonly Color Slate=new Color32(38,60,84,255);
+        static readonly Color Orange=new Color32(255,160,97,255);
+        static void Panel(Rect r,Color c,float radius=0)
+        {
+            GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
+        }
+        static void Label(float x,float y,float w,string text,int size,Color color,bool bold=false)
+        {
+            var style=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=bold?FontStyle.Bold:FontStyle.Normal,
+                alignment=TextAnchor.MiddleLeft,normal={textColor=color}};
+            GUI.Label(new Rect(x,y,w,size+14),text,style);
+        }
+        void Button(int id,float x,float y,float w,string text,bool active=false)
+        {
+            var rect=new Rect(x,y,w,44);
+            Panel(rect,active?Accent(Station):rect.Contains(Event.current.mousePosition)?new Color32(60,90,118,255):Slate,11);
+            if(id<8) Panel(new Rect(x+12,y+18,8,8),active?Navy:Accent(id),4);
+            Label(x+(id<8?24:13),y+6,w-19,text,id<8?16:18,active?Navy:Paper,true);
+            if(GUI.Button(rect,GUIContent.none,GUIStyle.none)) pending=id;
+        }
+        void OnGUI()
+        {
+            if(liveOpenXR)return;
+            float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+            var old=GUI.matrix;
+            GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,Vector3.one*scale);
+            float extra=(Screen.width/scale-1280)*.5f;
+            Panel(new Rect(-extra,0,1280+extra*2,82),Navy);
+            // A three-stroke K, drawn at the same scale as the controls.
+            Panel(new Rect(26,23,7,36),Mint,3);
+            var logo=GUI.matrix;
+            GUI.matrix=logo*Matrix4x4.TRS(new Vector3(36,41,0),Quaternion.Euler(0,0,-44),Vector3.one);
+            Panel(new Rect(-1,-3.5f,27,7),Mint,3);
+            GUI.matrix=logo;
+            GUI.matrix=logo*Matrix4x4.TRS(new Vector3(36,41,0),Quaternion.Euler(0,0,44),Vector3.one);
+            Panel(new Rect(-1,-3.5f,27,7),Mint,3);
+            GUI.matrix=logo;
+            Label(70,9,182,"Motion Yard",26,Paper,true);
+            Label(71,42,183,"KITAWOLF STUDIOS",14,Mint,true);
+            if(blocked) Label(300,24,930,"XR detected. Stop Play and choose Live OpenXR on Motion Yard.",22,Orange);
+            else if(Active){
+                for(int i=0;i<8;i++)Button(i,250+i*127,19,120,(i+1)+"  "+Names[i],i==Station);
+                Panel(new Rect(-extra,605,1280+extra*2,115),Navy);
+                Label(24,613,760,"SYNTHETIC   /   "+(!started?"READY":guided?"GUIDE":"TRY")+"   /   "+Actions[Station]+"    >    "+Active.State,18,Accent(Station),true);
+                Label(24,646,765,note!=""?note:tips[Station],22,Paper);
+                Label(24,681,1160,"WASD walk    /    Right drag look    /    E nearest    /    1–8 visit    /    Enter centres you for practice",16,Paper);
+                if((Station==4 || Station==6) && (Active.State=="Practice" || Active.State=="Repeat" || Active.State=="Replay"))
+                    Panel(new Rect(24,681,718*Mathf.Clamp01(age/1.5f),3),Accent(Station));
+                Button(9,791,630,172,"Space   Guide",guided);
+                Button(10,975,630,148,"Enter   Try",started&&!guided);
+                Button(8,1135,630,118,"R   Reset");
+            }
+            GUI.matrix=old;
+        }
+        Color Accent(int i){ColorUtility.TryParseHtmlString("#"+Palette[i],out var c);return c;}
+    }
+}
