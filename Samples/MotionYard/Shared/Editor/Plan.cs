@@ -68,10 +68,12 @@ namespace Kitawolf.Yard.Editor
                     g.State("Interrupted");
                     g.Action("XRMotionPath");
                     g.Set("duration",1.5f);
+                    g.Set("tipOffset",TrainingYard.InkTip);
                     g.Route("completed","DRAWN",second);
                     g.Route("failed","INTERRUPTED","Interrupted");
                     g.Action("XRMotionPath",second);
                     g.Set("duration",1.5f);
+                    g.Set("tipOffset",TrainingYard.InkTip);
                     g.Set("mode",spell?"Replay":"Compare");
                     g.Route("completed","DONE","Check");
                     g.Edge("Check","VALID",spell?"Cast":"Success");

@@ -35,6 +35,9 @@ namespace Kitawolf.PlayMaker1.XR
         [HutongGames.PlayMaker.Tooltip("Invalid path or settings or tracking interrupted")]
         public FsmEvent failed;
 
+        [HutongGames.PlayMaker.Tooltip("Tool tip in controller-local metres (up to 3 m). Zero uses the controller origin. Replay uses the saved points.")]
+        public FsmVector3 tipOffset;
+
         private TimedStroke detector;
         private double lastTime;
         private TimedStroke reference;
@@ -52,6 +55,7 @@ namespace Kitawolf.PlayMaker1.XR
         {
             hand = XRControllerHand.Right;
             mode = XRPathMode.Record;
+            tipOffset = new FsmVector3 { Value = Vector3.zero };
             duration = new FsmFloat { Value = 1f };
             path = new FsmString { UseVariable = true };
             position = new FsmVector3 { UseVariable = true };
@@ -112,7 +116,8 @@ namespace Kitawolf.PlayMaker1.XR
             else
             {
                 if ((operation != XRPathMode.Record && operation != XRPathMode.Compare) ||
-                    !Frame.Read(hand, now, out var frame) ||
+                    !Frame.Read(hand, now, out var frame,
+                        tipOffset == null || tipOffset.IsNone ? default : Frame.From(tipOffset.Value)) ||
                     !detector.Append(frame, duration.Value, out bool complete))
                 {
                     Fail();

@@ -316,15 +316,18 @@ namespace Kitawolf.Yard
                 }
             }
             if(Station==4 || Station==6){
-                if((state=="Practice" || state=="Replay" || state=="Repeat") && a.Read("position") is Vector3 p && trace.positionCount<512){
+                if((state=="Practice" || state=="Replay" || state=="Repeat") && a.Read("position") is Vector3 p){
+                    // Record and Compare already report the rotated tip in tracking space.
+                    // Replay reads that same saved point, independent of the current hand.
                     Vector3 v=rig.TransformPoint(p);
-                    if(trace.positionCount==0 || Vector3.Distance(previous,v)>.008f){
-                        if(state=="Practice"){
-                            if(trace.positionCount==0)first=v;
-                            else pathLength+=Vector3.Distance(previous,v);
+                    if(state=="Practice"){
+                        if(trace.positionCount==0)first=v;
+                        else if(trace.positionCount>1){
+                            float step=Vector3.Distance(trace.GetPosition(trace.positionCount-2),previous);
+                            if(step>.008f)pathLength+=step;
                         }
-                        trace.SetPosition(trace.positionCount++,v);previous=v;
                     }
+                    Ink(v);
                 }
                 if(state=="Check" && entered){
                     bool match=Station==4 || (a.Read("errorMetres") is float error && error>=0 && error<.165f);
@@ -358,10 +361,6 @@ namespace Kitawolf.Yard
                     if(Station==4 && rune==2)a.pattern.transform.localScale=Vector3.one*(1+.18f*Mathf.Sin(age*9));
                     break;
                 case 5:a.gate.localPosition=new Vector3(0,1.2f+2.35f*t,3);break;
-                case 7:
-                    a.gate.localPosition=new Vector3(0,.22f+.04f*Mathf.Sin(t*6),3.3f+1.6f*t);
-                    for(int j=0;j<2;j++)a.oars[j].localRotation=Quaternion.Euler(0,(j*2-1)*Mathf.Lerp(-30,32,t),0);
-                    break;
             }
         }
 

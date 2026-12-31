@@ -6,6 +6,19 @@ namespace Kitawolf.Yard
 {
     public sealed partial class TrainingYard
     {
+        // One point for the glowing nib, the live line and XRMotionPath.
+        public static Vector3 InkTip=>Vector3.up*.24f;
+
+        void Ink(Vector3 point)
+        {
+            // Reserve a moving endpoint so even tiny motions stay on the nib.
+            int n=trace.positionCount;
+            if(n<512 && (n<2 || Vector3.Distance(trace.GetPosition(n-2),previous)>.008f))
+                trace.positionCount=++n;
+            trace.SetPosition(n-1,point);
+            previous=point;
+        }
+
         readonly InputAction grip=new InputAction(type:InputActionType.Button,binding:"<XRController>{RightHand}/gripPressed");
         readonly InputAction second=new InputAction(type:InputActionType.Button,binding:"<XRController>{LeftHand}/gripPressed");
         readonly InputAction rightGrip=new InputAction(binding:"<XRController>{RightHand}/grip");
@@ -103,11 +116,7 @@ namespace Kitawolf.Yard
             }
             if(Station==0 || Station==1){
                 if(Station==0 && show && state=="Practice"){
-                    var tip=right.TransformPoint(Vector3.up*.24f);
-                    if(trace.positionCount<512 && (trace.positionCount==0 || Vector3.Distance(tip,previous)>.007f)){
-                        trace.SetPosition(trace.positionCount++,tip);
-                        previous=tip;
-                    }
+                    Ink(a.bat.TransformPoint(InkTip));
                 }
                 if(state=="Paused")trace.positionCount=0;
                 for(int j=0;j<5;j++){

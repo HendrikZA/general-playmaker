@@ -11,7 +11,7 @@ You can try the whole garden on your desktop. [Here's what we've tried](#verific
 ## First five minutes
 
 1. Start a fresh Unity project with your own copy of [PlayMaker 1](../../playmaker1-xr/README.md) or [PlayMaker 2](../../playmaker2-xr/README.md). Follow the setup for your version. Enable the Input System and choose dynamic updates. You won't need XR Interaction Toolkit.
-2. Copy the contents of the matching pack's **Runtime** folder, including **Core**, into `Assets/KitawolfXR`. Leave the tests, older scripts and other pack outside Assets.
+2. Copy the contents of the matching pack's **Runtime** folder, including **Core**, into `Assets/KitawolfXR`. Leave the tests, older scripts and other pack outside Assets. If you're updating an older garden, update **Runtime** and **Shared** together and rebuild in step 4. The new drawing prefabs use `tipOffset`.
 3. Create `Assets/MotionYard`. Copy [Shared](Shared/) into it, then add either [PM1](PM1/) or [PM2](PM2/) to match your pack. Keep the Editor folders and all three shaders.
 4. Once Unity finishes compiling, choose **Tools > Kitawolf > Build Motion Yard**. Unity creates the materials, meshes, signs and eight prefabs and opens `Assets/MotionYardGenerated/Motion Yard.unity`. Already built it? Just open that scene. To rebuild, back up the generated folder and move it outside Assets first. The tool won't overwrite it.
 5. For desktop play, leave **Live Open XR** off on the Motion Yard object. Stop any active XR loader and disconnect XR devices. Press Play and click the Game view. You'll start at Bowling. Press **Space** to watch a roll.
@@ -36,7 +36,7 @@ Each glove follows its own controller. Look right for the readings and left for 
 | [5 Air ink](Walkthroughs/05.md) · Draw a spell | `XRMotionPath` records and replays your drawing. Check compares your outline with a square, circle and triangle. Finish all three to complete the set. |
 | [6 Clap](Walkthroughs/06.md) · Lift a gate | `XRPairedGesture` looks for both hands moving inwards and sends `CLAP`. Bring the virtual drums close for `TOUCH`. |
 | [7 Echo](Walkthroughs/07.md) · Copy your own drawing | `XRMotionPath` compares your two attempts. Check needs a first path longer than 32 cm and a root mean square error below 16.5 cm. |
-| [8 Row](Walkthroughs/08.md) · Move a boat | `XRPairedGesture` watches for both hands moving back. `PULL` moves the boat one stroke. Reset to row again. |
+| [8 Row](Walkthroughs/08.md) · Pull both oars together | `XRPairedGesture` watches for both hands moving back. Watch for `PULL` on the board. Both boats stay put. Reset to row again. |
 
 **Fancy a small change?** Stop Play and open `Echo.prefab`. Follow `PRACTICE` into Practice, then `DRAWN` into Repeat. Both actions use the same path string. Set both durations to 2 seconds and save. Try drawing more slowly in manual mode. The guide and progress display still assume 1.5 seconds, so put both values back when you're done.
 
@@ -44,7 +44,7 @@ Each glove follows its own controller. Look right for the readings and left for 
 
 The [Controller readings FSM](Walkthroughs/README.md#follow-the-shared-reader) runs alongside the stations. [Plan.cs](Shared/Editor/Plan.cs) builds the graphs and [Studio.cs](Shared/Editor/Studio.cs) makes the court and props. [TrainingYard.cs](Shared/TrainingYard.cs) handles input, the camera and what you see when you play. It also sends events back to PlayMaker from Check, Cast and Rolling.
 
-Bowling has a 12 m run, a 22 cm ball with a Rigidbody and ten pins that can knock each other over. A minimum launch speed helps with slow swings. [Hands.cs](Shared/Hands.cs) attaches the props, drives the ball feeder and calculates an assisted return from the contact velocity. The spell, gate and little boat use simple animations.
+Bowling has a 12 m run, a 22 cm ball with a Rigidbody and ten pins that can knock each other over. A minimum launch speed helps with slow swings. [Hands.cs](Shared/Hands.cs) attaches the props, drives the ball feeder and calculates an assisted return from the contact velocity. The spell and gate use simple animations. The garden has no sound effects or music.
 
 The right board reads the current PlayMaker state and the right hand's speed in m/s and angular speed in degrees per second from **Controller readings**. If motion isn't valid it says so. The signed speeds come from the velocity vector. Peak speed, the size of the relative velocity, hand separation and shape fit are game calculations. Echo shows the actual RMS error from the action. You can see the variables in PlayMaker while you play.
 
@@ -62,7 +62,7 @@ Start near your calibrated centre facing forward. The tracking origin places you
 
 ### Where do I stand?
 
-You arrive on the round mat, or in the boat at Row. On the open mats, a small arrow points forwards. Face the gap between the two boards. The next tool waits about 46 cm ahead of you, or 48 cm for the ball. Its height adjusts while you're getting ready. The skiff in the distance shows how well you rowed. Your oars are here in the boat with you.
+You arrive on the round mat, or in the boat at Row. On the open mats, a small arrow points forwards. Face the gap between the two boards. The next tool waits about 46 cm ahead of you, or 48 cm for the ball. Its height adjusts while you're getting ready. At Row, take a handle in each hand. The oars follow your gloves and the board tells you when you've pulled together.
 
 Want to see what the fingers do? Try a light squeeze of one grip. [YardGlove.cs](Shared/YardGlove.cs) bends the fingers a little at a time. A trigger can curl the index finger on its own. Remember that the left trigger also resets the game. These are animated controller poses. You don't need hand tracking. [TrainingYard.cs](Shared/TrainingYard.cs) uses the grip axis where available and also listens for the grip button. The desktop exercises take care of the fingers for you.
 
@@ -81,6 +81,8 @@ Unity also logged an editor search index exception on startup. It didn't stop th
 In Meta XR Simulator v210, the PM1 garden rendered all eight stations on the Quest 3 profile. Unity tracked both simulated Touch Plus controllers. An automatic tour selected the stations. The single-pass stereo render had two different 1680 × 1760 eye views, 60 mm apart. With a 1.70 m simulated eye height, the tool handles were about 49 cm from a reference shoulder and the ball about 51 cm. We measured from 18 cm below the eyes and 18 cm to the side. That's a layout check. Please use the grip shortcut instead of stretching for anything.
 
 In a separate test, we kept those simulator poses and supplied button and grip values through Unity's Input System. We stepped through all eight stations, went back one, picked up each prop and released it. The simulator keyboard shortcuts alone didn't give us a sustained grip or a station change. We still need someone to try those controls, full swings and two-handed gestures on a headset.
+
+We also tried Signal, all three Air ink shapes, Echo and two rowing strokes in the PM1 simulator session with scripted hand movements and grips. We turned the brush as we drew and checked that the line met the tip. The seat and both boats stayed still as we pulled the oars.
 
 The controllers on a physical Quest, tracking recovery, comfort, vibration and Android performance still need testing. If you [try the simulator](Walkthroughs/README.md#try-the-meta-simulator) or a headset, I'd love to hear [how you got on](https://github.com/HendrikZA/general-playmaker/issues). Please include the station, device, runtime and your Unity and PlayMaker versions.
 

@@ -41,6 +41,10 @@ namespace Kitawolf.PlayMaker.XR
         [Tooltip("Invalid path or settings or tracking interrupted")]
         private EventRef _failed;
 
+        [SerializeField]
+        [Tooltip("Tool tip in controller-local metres (up to 3 m). Zero uses the controller origin. Replay uses the saved points.")]
+        private Vector3Var _tipOffset;
+
         private TimedStroke detector;
         private double lastTime;
         private TimedStroke reference;
@@ -103,7 +107,8 @@ namespace Kitawolf.PlayMaker.XR
             else
             {
                 if ((operation != XRPathMode.Record && operation != XRPathMode.Compare) ||
-                    !Frame.Read(((XRControllerHand)_hand.Value), now, out var frame) ||
+                    !Frame.Read(((XRControllerHand)_hand.Value), now, out var frame,
+                        _tipOffset is null ? default : Frame.From(_tipOffset.Value)) ||
                     !detector.Append(frame, _duration.Value, out bool complete))
                 {
                     Fail();

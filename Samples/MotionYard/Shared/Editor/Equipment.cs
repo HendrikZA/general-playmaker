@@ -82,7 +82,7 @@ namespace Kitawolf.Yard.Editor
                     b.bat=Group(t,i==1?"Chime mallet":"Brush",new Vector3(.17f,1.31f,.46f));
                     Disc(b.bat,0,.07f,0,.032f,.32f,wood);
                     Disc(b.bat,0,.19f,0,.044f,.047f,rim);
-                    Orb(b.bat,"Tip",0,.24f,0,i==1?.12f:.055f,ink);
+                    Orb(b.bat,"Tip",0,TrainingYard.InkTip.y,0,i==1?.12f:.055f,ink);
                 }
                 if(i==2){
                     var feeder=Group(t,"Bounce feeder",new Vector3(.44f,.05f,2.76f));
