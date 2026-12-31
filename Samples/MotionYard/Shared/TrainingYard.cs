@@ -39,7 +39,11 @@ namespace Kitawolf.Yard
         bool floorReady;
         Vector3 Home=>new Vector3(0,Station==7?1.01f:Station==2?1.13f:Station==4||Station==6?1.18f:1.31f,.54f);
         static bool Foreign(XRController a,XRController own)=>a!=null && a!=own;
+        YardAudio mix;
+        Vector3 lastTip;
+        bool drawing;
         void Start(){
+            mix=GetComponent<YardAudio>();
             rightGlove=right.GetComponent<YardGlove>();
             leftGlove=left.GetComponent<YardGlove>();
             for(int i=0;i<8;i++){
@@ -81,6 +85,7 @@ namespace Kitawolf.Yard
             if(l!=null && l.added)InputSystem.RemoveDevice(l);
         }
         void Fresh(){
+            mix?.Clear();drawing=false;
             int i=Station;
             var old=Active;
             old.gameObject.SetActive(false);
@@ -117,6 +122,7 @@ namespace Kitawolf.Yard
         void Practice(bool guide){
             if(!liveOpenXR)Visit(Station);
             started=true;guided=guide;held=true;
+            mix?.Play(YardAudio.Cue.Grip,Active.dock.position,.34f);
         }
         void Walk(Keyboard kb,Mouse m){
             if(m!=null && m.rightButton.isPressed){
@@ -161,7 +167,7 @@ namespace Kitawolf.Yard
             }
             if(next.WasPressedThisFrame()){Visit((Station+1)%8);waitForOpen=true;}
             if(prev.WasPressedThisFrame()){Visit((Station+7)%8);waitForOpen=true;}
-            if(reset.WasPressedThisFrame()){rune=0;Fresh();waitForOpen=true;}
+            if(reset.WasPressedThisFrame()){rune=0;Fresh();waitForOpen=true;mix?.Play(YardAudio.Cue.Reset,eye.transform.position);}
             rightCurl=rightGrip.ReadValue<float>();
             leftCurl=leftGrip.ReadValue<float>();
             if(rightCurl<=0 && grip.IsPressed())rightCurl=1;
@@ -188,7 +194,7 @@ namespace Kitawolf.Yard
                     if(kb.tKey.wasPressedThisFrame)missing=!missing;
                 }
                 if(key>=0 && key<8)Visit(key);
-                if(key==8){rune=0;Visit(Station);}
+                if(key==8){rune=0;Visit(Station);mix?.Play(YardAudio.Cue.Reset,eye.transform.position);}
                 if(key==9||key==10)Practice(key==9);
                 Walk(kb,m);
             }
@@ -253,6 +259,14 @@ namespace Kitawolf.Yard
 
         void Launch(){
             var ball=Active.body;
+            if(mix){
+                var sound=ball.gameObject.AddComponent<LaneSound>();
+                sound.mix=mix;sound.isBall=true;
+                foreach(var pin in Active.pins){
+                    var contact=pin.gameObject.AddComponent<LaneSound>();
+                    contact.mix=mix;contact.ball=ball;
+                }
+            }
             ball.position=Active.ball.position;
             foreach(var pin in Active.pins)pin.GetComponent<Rigidbody>().isKinematic=false;
             ball.isKinematic=false;
@@ -280,6 +294,7 @@ namespace Kitawolf.Yard
             if(entered){
                 Debug.Log("YARD "+Names[Station]+" -> "+state);
                 age=0;last=state;
+                mix?.Enter(Station,state,right.position,a);
                 if(state=="Replay"||state=="Repeat"){trace.positionCount=0;previous=first;}
             }
             age+=Time.deltaTime;
@@ -289,6 +304,15 @@ namespace Kitawolf.Yard
             Gear(a,state,valid);
             if(a!=Active)return;
             Display(a,state,valid);
+            if(mix && Station==3)
+                mix.Motion(YardAudio.Cue.Roll,a.ball.position,state=="Rolling"?a.body.linearVelocity.magnitude:0);
+            if(mix && (Station==0||Station==4||Station==6)){
+                bool paint=valid && held && (state=="Practice"||state=="Repeat");
+                var tip=a.bat.TransformPoint(InkTip);
+                float speed=paint && drawing?Vector3.Distance(lastTip,tip)/Mathf.Max(Time.deltaTime,.001f):0;
+                mix.Motion(YardAudio.Cue.Brush,tip,speed);
+                lastTip=tip;drawing=paint;
+            }
             if((state=="Success" || state=="Miss" || state=="Interrupted") && age>2.1f && (!liveOpenXR || !held)){
                 if(Station==4 && state=="Success")rune=(rune+1)%3;
                 if(liveOpenXR || Station==2 || Station==3 || Station==4){

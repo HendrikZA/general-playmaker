@@ -82,6 +82,7 @@ namespace Kitawolf.Yard
             }
             if(!started || !held || down)return;
             held=false;
+            mix?.Play(YardAudio.Cue.Release,right.position,.22f);
             if(Station==3 && Active.State=="Let go" && (last!="Let go" || age<.7f) && peak>.12f && reader.Read("poseValid") is true){
                 Active.Send("RELEASE");
                 return;
@@ -89,6 +90,7 @@ namespace Kitawolf.Yard
             if(Active.State=="Practice" || Active.State=="Ready" || Active.State=="Let go" ||
                 Active.State=="Repeat" || Active.State=="Meet"){
                 Fresh();
+                mix?.Play(YardAudio.Cue.Retry,right.position);
                 note="Keep holding until the sign tells you to let go.";
             }
         }
@@ -130,7 +132,7 @@ namespace Kitawolf.Yard
             }
             if(Station==3 && a.body.isKinematic && state!="Rolling" && state!="Success" && state!="Miss"){
                 if(show)a.ball.SetPositionAndRotation(right.TransformPoint(new Vector3(-.057f,-.051f,.055f)),right.rotation);
-                if(state=="Let go" && age>.7f){Fresh();waitForOpen=true;note="Let go at the end of your swing.";return;}
+                if(state=="Let go" && age>.7f){Fresh();waitForOpen=true;mix?.Play(YardAudio.Cue.Retry,right.position);note="Let go at the end of your swing.";return;}
             }
             if(Station==5 && state=="Meet"){
                 if(show && Vector3.Distance(right.position,left.position)<.33f)a.Send("TOUCH");
@@ -147,7 +149,9 @@ namespace Kitawolf.Yard
                     float dt=Time.deltaTime;
                     var pos=a.ball.localPosition+hitVelocity*dt;
                     hitVelocity.y-=9.81f*dt;
-                    if(pos.y<.11f){pos.y=.11f;hitVelocity.y=Mathf.Abs(hitVelocity.y)*.56f;}
+                    if(pos.y<.11f){
+                        if(hitVelocity.y < -1.2f)mix?.Play(YardAudio.Cue.Bounce,a.ball.position,.35f,.23f);
+                        pos.y=.11f;hitVelocity.y=Mathf.Abs(hitVelocity.y)*.56f;}
                     if(pos.z>3.2f && pos.z<3.55f && pos.y<.94f && Mathf.Abs(pos.x)<1.28f && hitVelocity.z>0)
                         hitVelocity.z*=-.31f;
                     a.ball.localPosition=pos;
@@ -169,6 +173,8 @@ namespace Kitawolf.Yard
                 centre.x+=1.38f*Mathf.Sin(Mathf.PI*u);
                 centre.y=.11f+Mathf.Max(0,Mathf.Max(1.07f-4*u,.38f-2*(1-u)));
             }
+            if(b>=0 && b<Time.deltaTime && seconds>0)
+                mix?.Play(YardAudio.Cue.Bounce,Active.ball.position,.4f,.23f);
             Active.ball.localPosition=centre;
             if(seconds>0)Active.SetBall(rig.InverseTransformPoint(Active.ball.position));
         }

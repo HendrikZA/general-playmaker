@@ -12,7 +12,7 @@ You can try the whole garden on your desktop. [Here's what we've tried](#verific
 
 1. Start a fresh Unity project with your own copy of [PlayMaker 1](../../playmaker1-xr/README.md) or [PlayMaker 2](../../playmaker2-xr/README.md). Follow the setup for your version. Enable the Input System and choose dynamic updates. You won't need XR Interaction Toolkit.
 2. Copy the contents of the matching pack's **Runtime** folder, including **Core**, into `Assets/KitawolfXR`. Leave the tests, older scripts and other pack outside Assets. If you're updating an older garden, update **Runtime** and **Shared** together and rebuild in step 4. The new drawing prefabs use `tipOffset`.
-3. Create `Assets/MotionYard`. Copy [Shared](Shared/) into it, then add either [PM1](PM1/) or [PM2](PM2/) to match your pack. Keep the Editor folders and all three shaders.
+3. Create `Assets/MotionYard`. Copy [Shared](Shared/) into it, then add either [PM1](PM1/) or [PM2](PM2/) to match your pack. Keep the Editor folders, all three shaders and `Shared/Audio`. If you've already built the silent garden, rebuild it in step 4 to add the listener and clip references.
 4. Once Unity finishes compiling, choose **Tools > Kitawolf > Build Motion Yard**. Unity creates the materials, meshes, signs and eight prefabs and opens `Assets/MotionYardGenerated/Motion Yard.unity`. Already built it? Just open that scene. To rebuild, back up the generated folder and move it outside Assets first. The tool won't overwrite it.
 5. For desktop play, leave **Live Open XR** off on the Motion Yard object. Stop any active XR loader and disconnect XR devices. Press Play and click the Game view. You'll start at Bowling. Press **Space** to watch a roll.
 6. Press **Enter** and wait for **Practice**. Hold the left mouse button near the middle of the screen. Pull down and sweep back up past the middle. Release when the board says **Let go**. How many pins did you knock over?
@@ -44,7 +44,17 @@ Each glove follows its own controller. Look right for the readings and left for 
 
 The [Controller readings FSM](Walkthroughs/README.md#follow-the-shared-reader) runs alongside the stations. [Plan.cs](Shared/Editor/Plan.cs) builds the graphs and [Studio.cs](Shared/Editor/Studio.cs) makes the court and props. [TrainingYard.cs](Shared/TrainingYard.cs) handles input, the camera and what you see when you play. It also sends events back to PlayMaker from Check, Cast and Rolling.
 
-Bowling has a 12 m run, a 22 cm ball with a Rigidbody and ten pins that can knock each other over. A minimum launch speed helps with slow swings. [Hands.cs](Shared/Hands.cs) attaches the props, drives the ball feeder and calculates an assisted return from the contact velocity. The spell and gate use simple animations. The garden has no sound effects or music.
+Bowling has a 12 m run, a 22 cm ball with a Rigidbody and ten pins that can knock each other over. A minimum launch speed helps with slow swings. [Hands.cs](Shared/Hands.cs) attaches the props, drives the ball feeder and calculates an assisted return from the contact velocity. The spell and gate use simple animations.
+
+## Sound in the garden
+
+Select **Motion Yard** in the Hierarchy. In **Yard Audio**, drag **Music**, **Ambience** or **Effects** to zero to mute that part. Try it in Play Mode, then set the levels with Play stopped if you want to keep them. If you hear nothing, check **Mute Audio** in the Game view and make sure the Gallery camera has the scene's only Audio Listener.
+
+Try Bowling with just **Effects** turned up. Release the ball and listen for the landing. The rumble follows its speed while it's on the lane. [LaneSound](Shared/LaneSound.cs) listens for collisions. A hard hit on the first pin plays the crash. Lighter knocks have a short pause between them so a pile of pins can't drown everything out.
+
+For an example of sound from a PlayMaker event, open Row. When `PULL` takes you into **Success**, [YardAudio](Shared/YardAudio.cs) plays the splash once. The same idea gives you the tambourines at Clap and the racket hit at Paddle. The brush sound follows the moving tip. The standalone XR action packs don't play sounds or need these clips.
+
+I used OpenAI Sound to make the original guitar and piano loop and the ball, pin, tambourine and oar sounds. The water, rolling, brush and other short cues use synthesised tones and noise. The [clips](Shared/Audio/) are included under the same MIT terms as the garden. No extra audio package is needed.
 
 The right board reads the current PlayMaker state and the right hand's speed in m/s and angular speed in degrees per second from **Controller readings**. If motion isn't valid it says so. The signed speeds come from the velocity vector. Peak speed, the size of the relative velocity, hand separation and shape fit are game calculations. Echo shows the actual RMS error from the action. You can see the variables in PlayMaker while you play.
 

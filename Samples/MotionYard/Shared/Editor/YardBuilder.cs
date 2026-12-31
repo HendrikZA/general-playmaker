@@ -32,6 +32,15 @@ namespace Kitawolf.Yard.Editor
             yard.rig=new GameObject("Tracking origin").transform;
             camera.transform.SetParent(yard.rig,true);
             yard.eye=camera;
+            camera.gameObject.AddComponent<AudioListener>();
+            var mix=yard.gameObject.AddComponent<YardAudio>();
+            var cues=(YardAudio.Cue[])Enum.GetValues(typeof(YardAudio.Cue));
+            mix.clips=new AudioClip[cues.Length];
+            foreach(var cue in cues){
+                string path="Assets/MotionYard/Shared/Audio/"+cue+".ogg";
+                mix.clips[(int)cue]=AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if(!mix.clips[(int)cue])throw new InvalidOperationException("Missing audio. Check "+path);
+            }
             var studio=new Studio(yard,camera);
             yard.reader=YardGraph.Create(new GameObject("Controller readings"),-1);
             yard.stations=new YardBridge[8];
