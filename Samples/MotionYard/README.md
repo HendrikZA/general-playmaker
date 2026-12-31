@@ -23,7 +23,7 @@ You can try the whole garden on your desktop. [Here's what we've tried](#verific
 - Press **Space** to watch, **Enter** to face the station and try it yourself, or **R** to start afresh. Changing stations clears your last attempt too.
 - To see the FSM at work, choose **Tools > Kitawolf > Inspect active station** during Play and open the PlayMaker editor. Select it again after starting a new attempt, resetting or moving to another station. Each time you get a fresh copy. To keep a change, edit the prefab with Play stopped.
 
-The white glove follows the controller's position and rotation. Look right for the readings and left for the state and your next move. On desktop the Input System supplies the virtual devices. Your view is 1.65 m high and the camera steps back so you can see the props. You can walk up to 8.45 m from the centre. The seats, sea and islands are scenery.
+Each glove follows its own controller. Look right for the readings and left for the state and your next move. On desktop the Input System supplies the virtual devices. Your eyes are 1.65 m above the court, or 1.28 m when you sit in the boat. You can walk up to 8.45 m from the centre. The seats, sea and islands are scenery.
 
 ## What would you like to make?
 
@@ -58,9 +58,15 @@ For a quieter garden, switch off the **Pollen** parent or turn down the wave amp
 
 Use a separate XR project. In XR Plug-in Management, enable OpenXR for your platform, initialise XR at startup and add the interaction profile for your controllers. Work through Unity's OpenXR validation list. Stop Play and tick **Live Open XR** on Motion Yard. You'll need a running XR loader, floor tracking, a tracked headset and two tracked controllers. Live mode won't add desktop controllers. Desktop mode stops if it detects XR devices.
 
-Start near your calibrated centre facing forward. The tracking origin places your headset's centre eye and both hands in the courtyard. Press the right primary face button to jump to the next station or the left one to go back. Face the marked direction when you arrive. There's no continuous stick movement. Use the left trigger to reset. Squeeze the right grip to bring a prop into your hand. There's no need to reach for the stand. Hold both grips at Clap and Row. Wait for Practice, then move. Release after the result for a new turn. At Bowling, let go as soon as the sign asks. The sample uses `primaryButton`, `gripPressed` and the left `triggerPressed`.
+Start near your calibrated centre facing forward. The tracking origin places your headset's centre eye and both hands in the courtyard. On Touch controllers, press **A** on the right to go forward one station or **X** on the left to go back. On other controllers, try the primary button on the same side. Face the marked direction when you arrive. There's no continuous stick movement. Use the left trigger to reset. Squeeze the right grip to bring a prop into your hand. Keep your elbows relaxed. The prop comes to you, so you can leave your feet on the spot. Hold both grips at Clap and Row. Wait for Practice, then move. Release after the result for a new turn. At Bowling, let go as soon as the sign asks. If the drums don't meet, keep holding both grips as you bring your hands closer. Don't knock your controllers together.
 
-Start at the calibrated centre. Keep the controllers apart at Clap. Sit on a real chair for Row. Never lean on the virtual seat. At Signal, let tracking return naturally if you lose it. You can try a deliberate pause safely with T on desktop.
+### Where do I stand?
+
+You arrive on the round mat, or in the boat at Row. On the open mats, a small arrow points forwards. Face the gap between the two boards. The next tool waits about 46 cm ahead of you, or 48 cm for the ball. Its height adjusts while you're getting ready. The skiff in the distance shows how well you rowed. Your oars are here in the boat with you.
+
+Want to see what the fingers do? Try a light squeeze of one grip. [YardGlove.cs](Shared/YardGlove.cs) bends the fingers a little at a time. A trigger can curl the index finger on its own. Remember that the left trigger also resets the game. These are animated controller poses. You don't need hand tracking. [TrainingYard.cs](Shared/TrainingYard.cs) uses the grip axis where available and also listens for the grip button. The desktop exercises take care of the fingers for you.
+
+Sit on a real chair for Row. Never lean on the virtual seat. At Signal, let tracking return naturally if you lose it. You can try a deliberate pause safely with T on desktop.
 
 Clear your play space and use your headset's boundary system. The courtyard can't stop you walking into something in your room. Stop if you feel uncomfortable.
 
@@ -72,7 +78,9 @@ We built and reopened both gardens, picked the eight active FSMs from the Tools 
 
 Unity also logged an editor search index exception on startup. It didn't stop those tests.
 
-In Meta XR Simulator v210, the PM1 garden rendered all eight stations on the Quest 3 profile. Unity tracked both simulated Touch Plus controllers. An automatic tour selected the stations. The single-pass stereo render had two different 1680 × 1760 eye views, 60 mm apart. We haven't confirmed a full grip and swing, coordinated gestures, recovery or controller navigation there.
+In Meta XR Simulator v210, the PM1 garden rendered all eight stations on the Quest 3 profile. Unity tracked both simulated Touch Plus controllers. An automatic tour selected the stations. The single-pass stereo render had two different 1680 × 1760 eye views, 60 mm apart. With a 1.70 m simulated eye height, the tool handles were about 49 cm from a reference shoulder and the ball about 51 cm. We measured from 18 cm below the eyes and 18 cm to the side. That's a layout check. Please use the grip shortcut instead of stretching for anything.
+
+In a separate test, we kept those simulator poses and supplied button and grip values through Unity's Input System. We stepped through all eight stations, went back one, picked up each prop and released it. The simulator keyboard shortcuts alone didn't give us a sustained grip or a station change. We still need someone to try those controls, full swings and two-handed gestures on a headset.
 
 The controllers on a physical Quest, tracking recovery, comfort, vibration and Android performance still need testing. If you [try the simulator](Walkthroughs/README.md#try-the-meta-simulator) or a headset, I'd love to hear [how you got on](https://github.com/HendrikZA/general-playmaker/issues). Please include the station, device, runtime and your Unity and PlayMaker versions.
 

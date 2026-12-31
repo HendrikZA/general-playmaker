@@ -207,18 +207,18 @@ namespace Kitawolf.Yard.Editor
                 Disc(t,0,.031f,0,1.19f,.002f,rim);
                 Disc(t,0,.033f,0,1.14f,.002f,navy);
                 for(int m=-2;m<=2;m++)Box(t,"Progress",m*.17f,.035f,1.86f,.1f,.008f,.075f,accent);
-                Box(t,"Sockle",-1.76f,.1f,2.41f,.53f,.2f,.44f,stone);
-                Box(t,"Pedestal",-1.76f,.23f,2.41f,.32f,.08f,.32f,rim);
-                Box(t,"Badge",-1.76f,.92f,2.333f,.126f,.126f,.055f,accent).Rotate(0,0,45);
-                Box(t,"Brass footing",-1.76f,.51f,2.41f,.13f,1.03f,.13f,rim);
-                Box(t,"Frame",-1.76f,1.53f,2.48f,1.82f,1.15f,.1f,rim);
-                Box(t,"Tablet",-1.76f,1.53f,2.42f,1.76f,1.09f,.12f,navy);
-                Box(t,"Enamel",-1.76f,2.08f,2.42f,1.78f,.056f,.13f,accent);
-                Words(t,"0"+(i+1)+"   /   "+t.name.ToUpperInvariant(),-1.76f,1.85f,2.345f,.163f).color=accent.color;
-                Words(t,TrainingYard.Actions[i],-1.76f,1.61f,2.344f,.119f);
-                b.sign=Words(t,"Ready",-1.76f,1.29f,2.345f,.114f);
+                Box(t,"Sockle",-1.39f,.1f,2.41f,.53f,.2f,.44f,stone);
+                Box(t,"Pedestal",-1.39f,.23f,2.41f,.32f,.08f,.32f,rim);
+                Box(t,"Badge",-1.39f,.92f,2.333f,.126f,.126f,.055f,accent).Rotate(0,0,45);
+                Box(t,"Brass footing",-1.39f,.51f,2.41f,.13f,1.03f,.13f,rim);
+                Box(t,"Frame",-1.39f,1.53f,2.48f,1.82f,1.15f,.1f,rim);
+                Box(t,"Tablet",-1.39f,1.53f,2.42f,1.76f,1.09f,.12f,navy);
+                Box(t,"Enamel",-1.39f,2.08f,2.42f,1.78f,.056f,.13f,accent);
+                Words(t,"0"+(i+1)+"   /   "+t.name.ToUpperInvariant(),-1.39f,1.85f,2.345f,.163f).color=accent.color;
+                Words(t,TrainingYard.Actions[i],-1.39f,1.61f,2.344f,.119f);
+                b.sign=Words(t,"Ready",-1.39f,1.29f,2.345f,.114f);
                 Equipment(b,i);
-                Shadow(t,-1.76f,2.4f,1.6f,1);
+                Shadow(t,-1.39f,2.4f,1.6f,1);
                 if(i==0 || i==1){
                     b.lights=new Transform[5];
                     for(int j=-2;j<=2;j++){
@@ -229,7 +229,7 @@ namespace Kitawolf.Yard.Editor
                 }
                 if(i==2){
                     b.ball=Orb(t,"Ball",0,1.23f,.54f,.12f,yard.warm);
-                    b.bat=Group(t,"Paddle",new Vector3(-.33f,1.13f,.54f));
+                    b.bat=Group(t,"Paddle",new Vector3(.17f,1.31f,.46f));
                     Box(b.bat,"Grip",0,-.035f,0,.032f,.16f,.033f,wood);
                     Racket(b.bat,accent);
                     Box(t,"Net",0,.44f,3.3f,2.45f,.86f,.075f,teal);
@@ -291,7 +291,7 @@ namespace Kitawolf.Yard.Editor
                     Box(t,"Trim",side*1.07f,.05f,7.8f,.053f,.09f,15,b.accent);
                 }
                 for(int j=-2;j<=2;j++)Box(t,"Sight",j*.25f,.044f,3-Mathf.Abs(j)*.16f,.055f,.003f,.055f,navy).Rotate(0,45,0);
-                b.ball=Orb(t,"Ball",.99f,1.04f,1.45f,.22f,navy);
+                b.ball=Orb(t,"Ball",.16f,1.31f,.48f,.22f,navy);
                 foreach(int j in new[]{-1,0,1})Orb(b.ball,"Grip",j*.124f,.42f,j==0?-.23f:.06f,.11f,b.accent);
                 b.ball.gameObject.AddComponent<SphereCollider>();
                 b.body=b.ball.gameObject.AddComponent<Rigidbody>();

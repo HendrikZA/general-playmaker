@@ -8,6 +8,37 @@ namespace Kitawolf.Yard
     {
         readonly InputAction grip=new InputAction(type:InputActionType.Button,binding:"<XRController>{RightHand}/gripPressed");
         readonly InputAction second=new InputAction(type:InputActionType.Button,binding:"<XRController>{LeftHand}/gripPressed");
+        readonly InputAction rightGrip=new InputAction(binding:"<XRController>{RightHand}/grip");
+        readonly InputAction leftGrip=new InputAction(binding:"<XRController>{LeftHand}/grip");
+        readonly InputAction rightIndex=new InputAction(binding:"<XRController>{RightHand}/trigger");
+        readonly InputAction leftIndex=new InputAction(binding:"<XRController>{LeftHand}/trigger");
+        YardGlove rightGlove,leftGlove;
+        float rightCurl,leftCurl;
+        void AnimateGloves()
+        {
+            if(!liveOpenXR){
+                rightCurl=held?1:0;
+                leftCurl=held && Pair?1:0;
+            }
+            rightGlove.Pose(rightCurl,liveOpenXR?rightIndex.ReadValue<float>():0);
+            leftGlove.Pose(leftCurl,liveOpenXR?leftIndex.ReadValue<float>():0);
+        }
+
+        void Dock()
+        {
+            var a=Active;
+            float eyeHeight=eye.transform.localPosition.y;
+            float height=Mathf.Clamp(eyeHeight-.34f,.76f,1.42f);
+            a.dock.localPosition=Vector3.up*height;
+            if(a.bat){
+                a.bat.localPosition=new Vector3(.17f,height,.46f);
+                a.bat.localRotation=Quaternion.Euler(0,0,Station==2?73:42);
+            }
+            if(Pair)for(int j=0;j<2;j++)
+                a.instruments[j].localPosition=new Vector3((j*2-1)*.18f,height,.46f);
+            if(Station==3)a.body.position=a.transform.TransformPoint(new Vector3(.16f,height,.48f));
+            a.navigation.text=liveOpenXR?"X  Back     A  Next     L trigger  Reset":"1 to 8   Move      R   Reset";
+        }
         bool held, waitForOpen, flying;
         float displayAt;
         int rune;
@@ -19,6 +50,7 @@ namespace Kitawolf.Yard
         {
             held=flying=false;
             displayAt=0;
+            Dock();
             if(Station==2) FeedBall(0);
             if(Station==4){
                 var outline=Active.pattern;
@@ -50,6 +82,8 @@ namespace Kitawolf.Yard
 
         void Gear(YardBridge a,string state,bool valid)
         {
+            if(!started && liveOpenXR && Mathf.Abs(a.dock.localPosition.y-Mathf.Clamp(eye.transform.localPosition.y-.34f,.76f,1.42f))>.025f)Dock();
+            if(Station==3)a.dock.gameObject.SetActive(!started);
             bool show=held && valid && (!Pair || left.gameObject.activeSelf);
             if(a.bat){
                 a.bat.gameObject.SetActive(show || !started);
@@ -60,6 +94,12 @@ namespace Kitawolf.Yard
                 var glove=j==0?left:right;
                 obj.gameObject.SetActive(show || !started);
                 if(show)obj.SetPositionAndRotation(glove.position,glove.rotation);
+                else if(!started && liveOpenXR && glove.gameObject.activeSelf && (j==0?leftCurl:rightCurl)>.55f)
+                    obj.SetPositionAndRotation(glove.position,glove.rotation);
+                else if(!started){
+                    obj.localPosition=new Vector3((j*2-1)*.18f,a.dock.localPosition.y,.46f);
+                    obj.localRotation=Quaternion.identity;
+                }
             }
             if(Station==0 || Station==1){
                 if(Station==0 && show && state=="Practice"){
@@ -80,7 +120,7 @@ namespace Kitawolf.Yard
                 }
             }
             if(Station==3 && a.body.isKinematic && state!="Rolling" && state!="Success" && state!="Miss"){
-                if(show)a.ball.SetPositionAndRotation(right.TransformPoint(new Vector3(0,-.065f,.09f)),right.rotation);
+                if(show)a.ball.SetPositionAndRotation(right.TransformPoint(new Vector3(-.057f,-.051f,.055f)),right.rotation);
                 if(state=="Let go" && age>.7f){Fresh();waitForOpen=true;note="Let go at the end of your swing.";return;}
             }
             if(Station==5 && state=="Meet"){
@@ -139,7 +179,7 @@ namespace Kitawolf.Yard
             if(Pair)result=state=="Success"?(Station==5?"CLAP + TOUCH":"PULL"):valid && left.gameObject.activeSelf?$"Hand gap {Vector3.Distance(right.position,left.position):0.00} m":"Need both hands";
             a.meter.text=(liveOpenXR?"XR":"Desktop")+"   /   "+state+"\n"+line+"\n"+result+"\n"+(held?"Holding":state=="Rolling"?"Ball in play":liveOpenXR?"Squeeze grip"+(Pair?"s":""):"Enter to try");
             string cue=Instructions[Station];
-            if(!started)cue=liveOpenXR?(Pair?"Hold both grips":"Hold right grip"):"Enter to try";
+            if(!started)cue=liveOpenXR?(Pair?"Both grips to lift":"Right grip to lift"):"Enter to try";
             if(state=="Let go")cue="Release now";
             if(state=="Rolling")cue="Watch the pins";
             if(state=="Success")cue="Nicely done";

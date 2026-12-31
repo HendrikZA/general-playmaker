@@ -37,9 +37,11 @@ namespace Kitawolf.Yard
         string last="",note="";
         Vector3 hand,other,pointer,previous,release,first,aim;
         bool floorReady;
-        static readonly Vector3 Home=new Vector3(0,1.13f,.54f);
+        Vector3 Home=>new Vector3(0,Station==7?1.01f:Station==2?1.13f:Station==4||Station==6?1.18f:1.31f,.54f);
         static bool Foreign(XRController a,XRController own)=>a!=null && a!=own;
         void Start(){
+            rightGlove=right.GetComponent<YardGlove>();
+            leftGlove=left.GetComponent<YardGlove>();
             for(int i=0;i<8;i++){
                 var source=stations[i];
                 source.gameObject.SetActive(false);
@@ -51,6 +53,7 @@ namespace Kitawolf.Yard
                 next=new InputAction(binding:"<XRController>{RightHand}/primaryButton");
                 prev=new InputAction(binding:"<XRController>{LeftHand}/primaryButton");
                 reset=new InputAction(binding:"<XRController>{LeftHand}/triggerPressed");
+                rightGrip.Enable();leftGrip.Enable();rightIndex.Enable();leftIndex.Enable();
                 grip.Enable();second.Enable();next.Enable();prev.Enable();reset.Enable();
                 var systems=new List<XRInputSubsystem>();
                 SubsystemManager.GetSubsystems(systems);
@@ -69,6 +72,7 @@ namespace Kitawolf.Yard
         void OnDestroy(){
             Application.onBeforeRender-=TrackEye;
             ReleaseDevices();
+            rightGrip.Dispose();leftGrip.Dispose();rightIndex.Dispose();leftIndex.Dispose();
             grip.Dispose();second.Dispose();next?.Dispose();prev?.Dispose();reset?.Dispose();
 
         }
@@ -98,17 +102,20 @@ namespace Kitawolf.Yard
         void Visit(int i){
             if(Station!=i){Fresh();rune=0;}
             Station=i;
-            Fresh();
-            yaw=(i-3)*45;pitch=i==3?18:9;
-            if(!liveOpenXR)eye.transform.localPosition=new Vector3(0,1.65f,i==3?-2.05f:-1.13f);
+            yaw=(i-3)*45;pitch=i==7?9:16;
+            if(!liveOpenXR){
+                eye.fieldOfView=78;
+                eye.transform.localPosition=new Vector3(0,i==7?1.28f:1.65f,i==7?-.09f:-.055f);
+            }
             rig.SetPositionAndRotation(Site(i),Facing(i));
             if(liveOpenXR && head!=null){
                 var offset=rig.rotation*head.centerEyePosition.ReadValue();
                 rig.position-=new Vector3(offset.x,0,offset.z);
             }
+            Fresh();
         }
         void Practice(bool guide){
-            Visit(Station);
+            if(!liveOpenXR)Visit(Station);
             started=true;guided=guide;held=true;
         }
         void Walk(Keyboard kb,Mouse m){
@@ -123,7 +130,7 @@ namespace Kitawolf.Yard
             var target=Vector3.ClampMagnitude(new Vector3(eye.transform.position.x,0,eye.transform.position.z)+Quaternion.Euler(0,yaw,0)*axis.normalized*2.7f*Time.unscaledDeltaTime,8.45f);
             // Keep walkers on the clear inner promenade, outside the equipment.
             for(int i=0;i<8;i++){
-                var point=Site(i)+Facing(i)*new Vector3(-1.76f,0,2.41f);
+                var point=Site(i)+Facing(i)*new Vector3(-1.39f,0,2.41f);
                 if((target-point).sqrMagnitude<1.15f)return;
             }
             rig.position=target-rig.rotation*new Vector3(0,0,eye.transform.localPosition.z);
@@ -155,8 +162,13 @@ namespace Kitawolf.Yard
             if(next.WasPressedThisFrame()){Visit((Station+1)%8);waitForOpen=true;}
             if(prev.WasPressedThisFrame()){Visit((Station+7)%8);waitForOpen=true;}
             if(reset.WasPressedThisFrame()){rune=0;Fresh();waitForOpen=true;}
-            Grasp((grip.IsPressed() || grip.WasPressedThisFrame()) &&
-                (!Pair || second.IsPressed() || second.WasPressedThisFrame()));
+            rightCurl=rightGrip.ReadValue<float>();
+            leftCurl=leftGrip.ReadValue<float>();
+            if(rightCurl<=0 && grip.IsPressed())rightCurl=1;
+            if(leftCurl<=0 && second.IsPressed())leftCurl=1;
+            float threshold=held?.35f:.55f;
+            Grasp((rightCurl>=threshold || grip.WasPressedThisFrame()) &&
+                (!Pair || leftCurl>=threshold || second.WasPressedThisFrame()));
         }
         void Update(){
             if(blocked)return;
@@ -192,7 +204,11 @@ namespace Kitawolf.Yard
                 if(guided && last=="Let go" && age>.08f)Grasp(false);
                 if(!guided && m!=null && m.leftButton.wasReleasedThisFrame)Grasp(false);
             }
-            if(!liveOpenXR){Feed(r,hand,!missing);Feed(l,other,true);}
+            if(!liveOpenXR){
+                var rest=new Vector3(.33f,eye.transform.localPosition.y-.315f,.415f);
+                Feed(r,started?hand:rest,!missing);
+                Feed(l,started && Pair?other:new Vector3(started?-.435f:-rest.x,rest.y,rest.z),true);
+            }
         }
         void Manual(Keyboard kb,Mouse m){
             if(m!=null && m.leftButton.isPressed){
@@ -203,7 +219,7 @@ namespace Kitawolf.Yard
             }
             if(Station==5||Station==7){
                 bool pull=kb!=null && kb.cKey.isPressed;
-                pointer=Home+new Vector3(Station==5 && pull?.13f:.31f,0,Station==7 && pull?-.42f:0);
+                pointer=Home+new Vector3(Station==5 && pull?.13f:.31f,0,Station==7 && pull?-.24f:0);
                 other=Vector3.MoveTowards(other,new Vector3(-pointer.x,pointer.y,pointer.z),Time.unscaledDeltaTime*1.6f);
             }
             hand=Vector3.MoveTowards(hand,pointer,Time.unscaledDeltaTime*3);
@@ -220,7 +236,7 @@ namespace Kitawolf.Yard
                     float a=Mathf.Clamp01((age-.2f)/1.12f)*Mathf.PI*2;
                     hand=Home+new Vector3(.21f*Mathf.Sin(a),.21f-.21f*Mathf.Cos(a),0);break;
                 case 5: hand.x=Mathf.Lerp(.31f,.13f,t/.22f);other.x=-hand.x;break;
-                case 7: hand.z=other.z=Mathf.Lerp(.54f,.12f,t/.32f);break;
+                case 7: hand.z=other.z=Mathf.Lerp(.54f,.30f,t/.23f);break;
             }
         }
         static void Feed(XRController device,Vector3 position,bool valid)
@@ -255,8 +271,9 @@ namespace Kitawolf.Yard
                 right.localRotation=(Quaternion)reader.Read("rotation");
             }
             var lc=XRController.leftHand;
-            left.gameObject.SetActive(lc!=null && lc.isTracked.isPressed && (liveOpenXR || Station==5 || Station==7));
+            left.gameObject.SetActive(lc!=null && lc.isTracked.isPressed);
             if(lc!=null){left.localPosition=lc.devicePosition.ReadValue();left.localRotation=lc.deviceRotation.ReadValue();}
+            AnimateGloves();
             var a=Active;
             string state=a.State??"Ready";
             bool entered=state!=last;
