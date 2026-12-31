@@ -12,7 +12,7 @@ You can try the whole garden on your desktop. [Here's what we've tried](#verific
 
 1. Start a fresh Unity project with your own copy of [PlayMaker 1](../../playmaker1-xr/README.md) or [PlayMaker 2](../../playmaker2-xr/README.md). Follow the setup for your version. Enable the Input System and choose dynamic updates. You won't need XR Interaction Toolkit.
 2. Copy the contents of the matching pack's **Runtime** folder, including **Core**, into `Assets/KitawolfXR`. Leave the tests, older scripts and other pack outside Assets. If you're updating an older garden, update **Runtime** and **Shared** together and rebuild in step 4. The new drawing prefabs use `tipOffset`.
-3. Create `Assets/MotionYard`. Copy [Shared](Shared/) into it, then add either [PM1](PM1/) or [PM2](PM2/) to match your pack. Keep the Editor folders, all three shaders and `Shared/Audio`. If you've already built the silent garden, rebuild it in step 4 to add the listener and clip references.
+3. Create `Assets/MotionYard`. Copy [Shared](Shared/) into it, then add either [PM1](PM1/) or [PM2](PM2/) to match your pack. Keep the Editor folders, all three shaders and `Shared/Audio`. If you've already built the garden, rebuild it in step 4 to get the replay dot, rowlocks and sound.
 4. Once Unity finishes compiling, choose **Tools > Kitawolf > Build Motion Yard**. Unity creates the materials, meshes, signs and eight prefabs and opens `Assets/MotionYardGenerated/Motion Yard.unity`. Already built it? Just open that scene. To rebuild, back up the generated folder and move it outside Assets first. The tool won't overwrite it.
 5. For desktop play, leave **Live Open XR** off on the Motion Yard object. Stop any active XR loader and disconnect XR devices. Press Play and click the Game view. You'll start at Bowling. Press **Space** to watch a roll.
 6. Press **Enter** and wait for **Practice**. Hold the left mouse button near the middle of the screen. Pull down and sweep back up past the middle. Release when the board says **Let go**. How many pins did you knock over?
@@ -33,10 +33,10 @@ Each glove follows its own controller. Look right for the readings and left for 
 | [2 Stroke](Walkthroughs/02.md) · Light up five markers | `XRWatchSwingPhases` waits for the change of direction and the finish. `FOLLOW THROUGH` ends the stroke. `XROnSwing` gives you the speed. |
 | [3 Paddle](Walkthroughs/03.md) · Hit a ball | `XRToolContact` sends `HIT`. Relative velocity changes the arc. I set `XRSendHapticPulse` to zero amplitude so you can see what happens when a pulse isn't available. |
 | [4 Bowling](Walkthroughs/04.md) · Knock over a pin | `FOLLOW THROUGH` lets you open your grip to send `RELEASE`. Rolling uses forward speed, direction and spin. Tip a pin for `HIT`. Drop the ball or run out of time and you'll get `MISS`. |
-| [5 Air ink](Walkthroughs/05.md) · Draw a spell | `XRMotionPath` records and replays your drawing. Check compares your outline with a square, circle and triangle. Finish all three to complete the set. |
+| [5 Air ink](Walkthroughs/05.md) · Draw a spell | Draw once. `XRMotionPath` records the tip, then a white dot follows the saved path. Check uses the outline you drew. Finish all three to complete the set. |
 | [6 Clap](Walkthroughs/06.md) · Lift a gate | `XRPairedGesture` looks for both hands moving inwards and sends `CLAP`. Bring the virtual drums close for `TOUCH`. |
 | [7 Echo](Walkthroughs/07.md) · Copy your own drawing | `XRMotionPath` compares your two attempts. Check needs a first path longer than 32 cm and a root mean square error below 16.5 cm. |
-| [8 Row](Walkthroughs/08.md) · Pull both oars together | `XRPairedGesture` watches for both hands moving back. Watch for `PULL` on the board. Both boats stay put. Reset to row again. |
+| [8 Row](Walkthroughs/08.md) · Pull both oars together | `XRPairedGesture` watches for both hands moving back. Watch for `PULL` on the board. The blades swing forward as you pull. Both boats stay put. |
 
 **Fancy a small change?** Stop Play and open `Echo.prefab`. Follow `PRACTICE` into Practice, then `DRAWN` into Repeat. Both actions use the same path string. Set both durations to 2 seconds and save. Try drawing more slowly in manual mode. The guide and progress display still assume 1.5 seconds, so put both values back when you're done.
 

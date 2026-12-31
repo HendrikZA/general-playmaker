@@ -237,7 +237,7 @@ namespace Kitawolf.Yard
                 case 1:hand.x=stroke;break;
                 case 2:hand.x=Mathf.Lerp(-.36f,.36f,(t-.55f)/.58f);break;
                 case 3:hand.z=Home.z+stroke;break;
-                case 4:hand=Home+Pattern(rune,Mathf.Clamp01((age-.2f)/1.12f));break;
+                case 4:if(last=="Practice")hand=Home+Pattern(rune,Mathf.Clamp01((age-.2f)/1.12f));break;
                 case 6:
                     float a=Mathf.Clamp01((age-.2f)/1.12f)*Mathf.PI*2;
                     hand=Home+new Vector3(.21f*Mathf.Sin(a),.21f-.21f*Mathf.Cos(a),0);break;
@@ -295,7 +295,14 @@ namespace Kitawolf.Yard
                 Debug.Log("YARD "+Names[Station]+" -> "+state);
                 age=0;last=state;
                 mix?.Enter(Station,state,right.position,a);
-                if(state=="Replay"||state=="Repeat"){trace.positionCount=0;previous=first;}
+                if(state=="Repeat"){trace.positionCount=0;previous=first;}
+                if(Station==4 && state=="Replay"){
+                    // Keep the player's line. Only the white dot follows the saved positions.
+                    score=Fit(trace,rune);
+                    aim=rig.InverseTransformDirection(previous-first);
+                    aim.z=0;
+                    a.pattern.enabled=false;
+                }
             }
             age+=Time.deltaTime;
             if(liveOpenXR && held && Station!=0 && (!valid || Pair && !left.gameObject.activeSelf)){
@@ -340,9 +347,13 @@ namespace Kitawolf.Yard
                 }
             }
             if(Station==4 || Station==6){
-                if((state=="Practice" || state=="Replay" || state=="Repeat") && a.Read("position") is Vector3 p){
+                if(a.replayDot){
+                    a.replayDot.gameObject.SetActive(state=="Replay");
+                    if(state=="Replay" && a.Read("position") is Vector3 saved)
+                        a.replayDot.position=rig.TransformPoint(saved);
+                }
+                if((state=="Practice" || state=="Repeat") && a.Read("position") is Vector3 p){
                     // Record and Compare already report the rotated tip in tracking space.
-                    // Replay reads that same saved point, independent of the current hand.
                     Vector3 v=rig.TransformPoint(p);
                     if(state=="Practice"){
                         if(trace.positionCount==0)first=v;
@@ -356,12 +367,7 @@ namespace Kitawolf.Yard
                 if(state=="Check" && entered){
                     bool match=Station==4 || (a.Read("errorMetres") is float error && error>=0 && error<.165f);
                     bool ok=pathLength>.32f && match;
-                    if(Station==4){
-                        score=Fit(trace,rune);
-                        ok &= score>=.89f;
-                        aim=rig.InverseTransformDirection(previous-first);
-                        aim.z=0;
-                    }
+                    if(Station==4)ok &= score>=.89f;
                     Debug.Log("YARD path "+pathLength+" error "+a.Read("errorMetres"));
                     if(!ok)note=Station==4?"Follow the outline and finish where you started.":"Try a bigger loop. Take 1.5 seconds to draw it.";
                     a.Send(ok?"VALID":"RETRY");
@@ -435,7 +441,7 @@ namespace Kitawolf.Yard
                 for(int i=0;i<8;i++)Button(i,250+i*127,19,120,(i+1)+"  "+Names[i],i==Station);
                 Panel(new Rect(-extra,605,1280+extra*2,115),Navy);
                 Label(24,613,760,"SYNTHETIC   /   "+(!started?"READY":guided?"GUIDE":"TRY")+"   /   "+Actions[Station]+"    >    "+Active.State,18,Accent(Station),true);
-                Label(24,646,765,note!=""?note:tips[Station],22,Paper);
+                Label(24,646,765,Station==4 && Active.State=="Replay"?"That's your stroke. Watch the white dot replay it.":note!=""?note:tips[Station],22,Paper);
                 Label(24,681,1160,"WASD to walk    /    Right-drag to look around    /    E for the nearest station    /    1-8 to choose    /    Enter to try again",16,Paper);
                 if((Station==4 || Station==6) && (Active.State=="Practice" || Active.State=="Repeat" || Active.State=="Replay"))
                     Panel(new Rect(24,681,718*Mathf.Clamp01(age/1.5f),3),Accent(Station));

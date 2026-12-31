@@ -17,6 +17,8 @@ namespace Kitawolf.Yard
         public abstract void Send(string signal);
         public TextMesh sign;
         public Transform[] oars;
+        public YardOar[] levers;
+        public Transform replayDot;
         public Rigidbody body;
         public abstract object Read(string variable);
     }

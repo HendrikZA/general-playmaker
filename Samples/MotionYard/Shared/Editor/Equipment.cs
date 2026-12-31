@@ -99,6 +99,10 @@ namespace Kitawolf.Yard.Editor
                     Disc(b.dock,.16f,-.109f,.48f,.19f,.008f,ink);
                 }
                 if(i==4){
+                    var chalk=Paint("Replay dot","FFFCF1");
+                    chalk.SetFloat("_Glow",1);
+                    b.replayDot=Orb(t,"Saved tip",0,0,0,.048f,chalk);
+                    b.replayDot.gameObject.SetActive(false);
                     b.pattern=Group(t,"Draw this",Vector3.zero).gameObject.AddComponent<LineRenderer>();
                     b.pattern.sharedMaterial=ink;
                     b.pattern.useWorldSpace=false;
@@ -118,8 +122,15 @@ namespace Kitawolf.Yard.Editor
                             for(int a=0;a<8;a++)Orb(grip,"Bell",-side*.09f,.115f*Mathf.Sin(a*.7854f),.115f*Mathf.Cos(a*.7854f),.041f,rim);
                         }else{
                             Disc(grip,0,0,0,.036f,.16f,wood);
-                            Box(grip,"Shaft",side*.66f,-.31f,0,1.38f,.044f,.045f,honey).Rotate(0,0,-side*25);
-                            Box(grip,"Blade",side*1.37f,-.64f,0,.47f,.066f,.17f,ink).Rotate(0,0,-side*25);
+                            // Keep the grip on the glove. The lever turns independently about its rowlock.
+                            if(j==0)b.levers=new YardOar[2];
+                            var lever=b.levers[j]=grip.gameObject.AddComponent<YardOar>();
+                            lever.side=side;
+                            lever.shaft=Box(t,"Shaft",0,0,0,.04f,.04f,1,honey);
+                            lever.blade=Box(t,"Blade",0,0,0,.17f,.066f,.47f,ink);
+                            lever.post=Disc(t,side*.62f,.68f,.57f,.047f,.26f,rim);
+                            lever.pivot=Orb(t,"Rowlock",side*.62f,.81f,.57f,.097f,navy);
+                            lever.Align();
                         }
                     }
                     if(i==7){

@@ -49,6 +49,7 @@ namespace Kitawolf.Yard
             }
             if(Pair)for(int j=0;j<2;j++)
                 a.instruments[j].localPosition=new Vector3((j*2-1)*.18f,height,.46f);
+            if(Station==7 && a.levers!=null)foreach(var lever in a.levers)lever.Align();
             if(Station==3)a.body.position=a.transform.TransformPoint(new Vector3(.16f,height,.48f));
             a.navigation.text=liveOpenXR?"X  Back     A  Next     L trigger  Reset":"1 to 8   Move      R   Reset";
         }
@@ -101,13 +102,14 @@ namespace Kitawolf.Yard
             if(Station==3)a.dock.gameObject.SetActive(!started);
             bool show=held && valid && (!Pair || left.gameObject.activeSelf);
             if(a.bat){
-                a.bat.gameObject.SetActive(show || !started);
+                a.bat.gameObject.SetActive((show || !started) && !(Station==4 && started && state!="Ready" && state!="Practice"));
                 if(show)a.bat.SetPositionAndRotation(right.position,right.rotation);
             }
             if(Pair)for(int j=0;j<2;j++){
                 var obj=a.instruments[j];
                 var glove=j==0?left:right;
-                obj.gameObject.SetActive(show || !started);
+                // Leave the oars resting in the rowlocks between release and reset.
+                obj.gameObject.SetActive(show || !started || Station==7);
                 if(show)obj.SetPositionAndRotation(glove.position,glove.rotation);
                 else if(!started && liveOpenXR && glove.gameObject.activeSelf && (j==0?leftCurl:rightCurl)>.55f)
                     obj.SetPositionAndRotation(glove.position,glove.rotation);
@@ -115,6 +117,7 @@ namespace Kitawolf.Yard
                     obj.localPosition=new Vector3((j*2-1)*.18f,a.dock.localPosition.y,.46f);
                     obj.localRotation=Quaternion.identity;
                 }
+                if(Station==7 && a.levers!=null)a.levers[j].Align();
             }
             if(Station==0 || Station==1){
                 if(Station==0 && show && state=="Practice"){
@@ -199,9 +202,11 @@ namespace Kitawolf.Yard
             if(state=="Rolling")cue="Watch the pins";
             if(state=="Success")cue="Nicely done";
             if(Station==4 && started)cue=state=="Success" && rune==2?"Set complete":Shapes[rune]+"   1.5 seconds";
+            if(Station==4 && state=="Replay")cue="Watch the white dot";
+            if(Station==4 && state=="Cast")cue="Spell away!";
             if(state=="Success" && liveOpenXR && held && !(Station==4 && rune==2))cue="Release to reset";
             if(state=="Interrupted"||state=="Miss")cue=liveOpenXR?"Release to retry":"Enter to retry";
-            a.sign.text=state+"\n"+cue;
+            a.sign.text=(Station==4 && state=="Replay"?"Replay only":state)+"\n"+cue;
         }
     }
 }

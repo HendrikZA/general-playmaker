@@ -19,7 +19,7 @@ namespace Kitawolf.Yard
                 u<3?Vector3.Lerp(end+high,end,u-2):Vector3.Lerp(end,low,u-3);
         }
 
-        // Small classroom example. Compare the replayed outline in the station's XY plane.
+        // Small classroom example. Compare the drawn outline in the station's XY plane.
         // This is a game rule, not a classifier provided by XRMotionPath.
         float Fit(LineRenderer line,int shape)
         {
