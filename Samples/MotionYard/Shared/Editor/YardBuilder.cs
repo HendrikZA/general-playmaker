@@ -17,7 +17,7 @@ namespace Kitawolf.Yard.Editor
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || Directory.Exists(Folder))
-                throw new InvalidOperationException("Stop Play Mode and move any existing MotionYardGenerated folder before building.");
+                throw new InvalidOperationException("Stop Play Mode first. If you already have a MotionYardGenerated folder, back it up and move it outside Assets before building again.");
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             AssetDatabase.CreateFolder("Assets", "MotionYardGenerated");
@@ -56,7 +56,7 @@ namespace Kitawolf.Yard.Editor
             if(!EditorSceneManager.SaveScene(scene,ScenePath)) throw new IOException(ScenePath);
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
-            Debug.Log("YARD built eight stations and telemetry");
+            Debug.Log("Motion Yard is ready. Press Play and tap Space to watch the bowling demo.");
         }
 
         [MenuItem("Tools/Kitawolf/Inspect active station")]

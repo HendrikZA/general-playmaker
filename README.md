@@ -27,11 +27,11 @@ Start with a fresh project and the matching licensed PlayMaker version. **Copy o
 
 [Build the courtyard](Samples/MotionYard/README.md) · [Eight illustrated walkthroughs](Samples/MotionYard/Walkthroughs/README.md) · [Test results](Samples/MotionYard/README.md#verification)
 
-Watch a bowling release, draw a spell or move both oars, then inspect the PlayMaker graph behind each exercise.
+I find it easier to see how an action works when I can open the FSM and have a look around. So I've put together eight little examples you can try with a mouse and keyboard. If you're new to PlayMaker, start with Bowling. See if you can work out what tells the ball to leave your hand.
 
 [<img src="Samples/MotionYard/Walkthroughs/Media/04.jpg" alt="Bowling in Meta XR Simulator, Quest 3 profile" width="420">](Samples/MotionYard/Walkthroughs/04.md)
 
-Both editions passed all eight desktop exercises with synthetic input. We also ran the courtyard in Meta XR Simulator v210 with a simulated Quest 3 and two Touch Plus controllers. **Physical Quest headsets, Android performance and vibration remain unverified.** [Share headset feedback](https://github.com/HendrikZA/general-playmaker/issues) with your device, Unity and PlayMaker versions, station and steps.
+All eight examples passed our desktop tests with simulated input in both PlayMaker versions. We also tried the scene in Meta XR Simulator v210 with a simulated Quest 3 and two Touch Plus controllers. **We haven't tested on a physical Quest yet.** If you give it a go, I'd love to hear [how you got on](https://github.com/HendrikZA/general-playmaker/issues). Please include your headset, Unity and PlayMaker versions, which example you tried and what happened.
 
 ## Motion projects
 

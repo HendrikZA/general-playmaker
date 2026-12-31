@@ -55,7 +55,7 @@ namespace Kitawolf.Yard.Editor
             current=state;
             var type=Resolve(name);
             if(ActionCategories.GetCategory(type)?.Contains(type,true)!=true)
-                throw new InvalidOperationException("Missing PlayMaker action "+name);
+                throw new InvalidOperationException("Check that you imported the PM2 Runtime folder. PlayMaker couldn't find "+name);
             action=ActionFactory.CreateAction(type,link.graph);
             var list=states[state].ActionList;
             list.AddAction(action,list.Count);

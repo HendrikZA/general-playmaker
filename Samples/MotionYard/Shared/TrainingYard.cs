@@ -15,8 +15,8 @@ namespace Kitawolf.Yard
         public static readonly string[] Names={"Signal","Stroke","Paddle","Bowling","Air ink","Clap","Echo","Row"};
         public static readonly string[] Palette={"63EDCE","FFD06B","FF9377","7EDFFF","FFAB46","BEF37D","DAA4FF","58F5FF"};
         public static readonly string[] Actions={"XROnTrackingChanged","XRWatchSwingPhases","XRToolContact","XRWatchSwingPhases","XRMotionPath","XRPairedGesture","XRMotionPath","XRPairedGesture"};
-        readonly string[] tips={"T twice to lose and recover tracking","Drag left, then sweep right past centre","Drag across centre from the left","Drag down, then up past centre to release","Draw for 1.5 s and close the loop to aim at the centre","Hold C to bring both hands together","Repeat the same loop twice, 1.5 seconds each","Hold C to pull both oars back"};
-        readonly string[] liveTips={"Regain tracking after loss","Sweep left then right","Move right through ball","Swing back then forward","Close a 1.5 s loop","Bring hands together","Repeat a 1.5 s loop","Pull both hands back"};
+        readonly string[] tips={"Tap T to lose tracking. Wait for Paused, then tap T again.","Drag left, then swing right past the centre.","Start left of the ball and drag straight through it.","Pull down, then sweep up past the centre to release.","Draw a loop in 1.5 seconds. Finish where you started.","Hold C to clap and open the gate.","Draw a loop, then copy it. Take 1.5 seconds each time.","Hold C to pull both oars back together."};
+        readonly string[] liveTips={"Watch tracking return","Sweep left then right","Swing through the ball","Swing back then forward","Draw a loop in 1.5 s","Bring hands together","Copy your 1.5 s loop","Pull both hands back"};
         public YardBridge[] stations;
         public YardBridge reader;
         public Transform rig,right,left;
@@ -141,14 +141,14 @@ namespace Kitawolf.Yard
         void XR(){
             head=InputSystem.GetDevice<XRHMD>();
             if(head==null || !head.isTracked.isPressed || !XRSettings.isDeviceActive){
-                Active.sign.text="Waiting for headset";return;
+                Active.sign.text="Waiting for your headset";return;
             }
             TrackEye();
             if(!floorReady){
                 var systems=new List<XRInputSubsystem>();
                 SubsystemManager.GetSubsystems(systems);
                 foreach(var system in systems)if(system.running && (system.GetTrackingOriginMode() & TrackingOriginModeFlags.Floor)!=0)floorReady=true;
-                if(!floorReady){Active.sign.text="Floor tracking required";return;}
+                if(!floorReady){Active.sign.text="Use floor tracking";return;}
                 Visit(Station);
             }
             if(next.WasPressedThisFrame())Visit((Station+1)%8);
@@ -258,7 +258,7 @@ namespace Kitawolf.Yard
                 if(state=="Replay"||state=="Repeat")trace.positionCount=0;
             }
             age+=Time.deltaTime;
-            string cue=liveOpenXR?liveTips[Station]:started?(guided?"Demonstration":"Your turn"):"Enter to practise";
+            string cue=liveOpenXR?liveTips[Station]:started?(guided?"Watch the guide":"Your turn"):"Press Enter to try";
             if(Station==0 && !liveOpenXR)cue=valid?"Tracked":"Tracking lost";
             if(Station==1 && !liveOpenXR && started && a.Read("speed") is float measured)cue=measured.ToString("0.00")+" m/s";
             if(Station==6 && (state=="Success"||state=="Interrupted") && a.Read("errorMetres") is float rms)cue=rms.ToString("0.000")+" m RMS";
@@ -302,7 +302,7 @@ namespace Kitawolf.Yard
                         aim.z=0;
                     }
                     Debug.Log("YARD path "+pathLength+" error "+a.Read("errorMetres"));
-                    if(!ok)note="Try again with a longer, repeatable path";
+                    if(!ok)note="Try a bigger loop. Take 1.5 seconds to draw it.";
                     a.Send(ok?"VALID":"RETRY");
                 }
                 if(state=="Cast"){
@@ -310,7 +310,7 @@ namespace Kitawolf.Yard
                     a.ball.localPosition=Vector3.Lerp(new Vector3(0,1.23f,.58f),a.gate.localPosition+aim,age/.68f);
                     if(age>=.68f){
                         bool hit=aim.magnitude<.73f;
-                        if(!hit)note="Missed the target. Finish closer to your starting point.";
+                        if(!hit)note="You missed. Try finishing closer to where you started.";
                         a.ball.gameObject.SetActive(false);
                         a.Send(hit?"HIT":"MISS");
                     }
@@ -374,13 +374,13 @@ namespace Kitawolf.Yard
             GUI.matrix=logo;
             Label(70,9,182,"Motion Yard",26,Paper,true);
             Label(71,42,183,"KITAWOLF STUDIOS",14,Mint,true);
-            if(blocked) Label(300,24,930,"XR detected. Stop Play and choose Live OpenXR on Motion Yard.",22,Orange);
+            if(blocked) Label(300,24,930,"XR is on. Stop Play and tick Live Open XR on Motion Yard.",22,Orange);
             else if(Active){
                 for(int i=0;i<8;i++)Button(i,250+i*127,19,120,(i+1)+"  "+Names[i],i==Station);
                 Panel(new Rect(-extra,605,1280+extra*2,115),Navy);
                 Label(24,613,760,"SYNTHETIC   /   "+(!started?"READY":guided?"GUIDE":"TRY")+"   /   "+Actions[Station]+"    >    "+Active.State,18,Accent(Station),true);
                 Label(24,646,765,note!=""?note:tips[Station],22,Paper);
-                Label(24,681,1160,"WASD walk    /    Right drag look    /    E nearest    /    1–8 visit    /    Enter centres you for practice",16,Paper);
+                Label(24,681,1160,"WASD to walk    /    Right-drag to look around    /    E for the nearest station    /    1-8 to choose    /    Enter to try again",16,Paper);
                 if((Station==4 || Station==6) && (Active.State=="Practice" || Active.State=="Repeat" || Active.State=="Replay"))
                     Panel(new Rect(24,681,718*Mathf.Clamp01(age/1.5f),3),Accent(Station));
                 Button(9,791,630,172,"Space   Guide",guided);

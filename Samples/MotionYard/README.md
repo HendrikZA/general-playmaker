@@ -2,64 +2,74 @@
 
 **v0.1.0 · Simulator-tested preview for PlayMaker 1 and 2**
 
-[Explore eight stations](Walkthroughs/README.md) for modern Quest and OpenXR games. Start with [Signal](Walkthroughs/01.md) to see how a controller event changes a state. Each guide pairs an actual Unity left-eye capture from the Quest 3 simulator profile with a transition diagram extracted from the saved PlayMaker prefabs.
+Ever wondered how you'd get a bowling ball to leave your hand at the right point in a swing? Give it a go with your mouse, then open the [Bowling FSM](Walkthroughs/04.md) and watch for `RELEASE`.
 
-Explore a seaside courtyard built from eight editable PlayMaker prefabs. The exercises share the ten-action XR pack you can use in your own game. Start on desktop, watch a guide and try the move yourself. Live OpenXR mode is experimental and has not been tested on a headset.
+I've put together [eight little games and exercises](Walkthroughs/README.md) in a seaside courtyard. Each one has its own PlayMaker prefab you can open and change. For a quick look at events, try [Signal](Walkthroughs/01.md) first. You can see the game pause and carry on again with just two taps of a key.
+
+You can try the whole garden on your desktop. We've also tried it in Meta XR Simulator. [Here's how far we got](#verification). We haven't tried it on a physical headset yet.
 
 ## First five minutes
 
-1. Start a fresh Unity project with your licensed [PlayMaker 1](../../playmaker1-xr/README.md) or [PlayMaker 2](../../playmaker2-xr/README.md). Follow the matching setup instructions. Enable the Input System with dynamic updates. No XR Interaction Toolkit is required.
-2. Copy only the matching pack's **Runtime** into Assets. Keep tests, legacy scripts and the other version out of the project.
-3. Create `Assets/MotionYard` and copy [Shared](Shared/) and exactly one adapter, [PM1](PM1/) or [PM2](PM2/). Include the Editor folders and all three shaders.
-4. Choose **Tools > Kitawolf > Build Motion Yard** after compilation. The generator makes and opens `Assets/MotionYardGenerated/Motion Yard.unity`. It creates local materials, meshes, signs and eight editable prefabs. Back up and move any earlier generated folder and scene outside Assets first. The generator refuses to overwrite it.
-5. Leave **Live Open XR** off on Motion Yard, disconnect XR devices and stop any active XR loader for desktop testing. Press Play and focus Game. Bowling opens first. Press **Space** and watch the pins. Press **Enter**, hold the left mouse button near screen centre, drag down, then push up past centre in one sweep. Try an angled release.
+1. Start a fresh Unity project with your own copy of [PlayMaker 1](../../playmaker1-xr/README.md) or [PlayMaker 2](../../playmaker2-xr/README.md). Follow the setup for your version. Enable the Input System and choose dynamic updates. You won't need XR Interaction Toolkit.
+2. Copy the contents of the matching pack's **Runtime** folder, including **Core**, into `Assets/KitawolfXR`. Leave the tests, older scripts and other pack outside Assets.
+3. Create `Assets/MotionYard`. Copy [Shared](Shared/) into it, then add either [PM1](PM1/) or [PM2](PM2/) to match your pack. Keep the Editor folders and all three shaders.
+4. Once Unity finishes compiling, choose **Tools > Kitawolf > Build Motion Yard**. Unity creates the materials, meshes, signs and eight prefabs and opens `Assets/MotionYardGenerated/Motion Yard.unity`. Already built it? Just open that scene. To rebuild, back up the generated folder and move it outside Assets first. The tool won't overwrite it.
+5. For desktop play, leave **Live Open XR** off on the Motion Yard object. Stop any active XR loader and disconnect XR devices. Press Play and click the Game view. You'll start at Bowling. Press **Space** to watch a roll.
+6. Press **Enter** and wait for **Practice**. Hold the left mouse button near the middle of the screen. Pull down and sweep back up past the middle. How many pins did you knock over?
 
 ## Getting around
 
-- **WASD** walks across the inner court. Hold the right mouse button and drag to look around. **E** faces the nearest exercise. **1–8** or a tab visits a specific one.
-- **Space** demonstrates. **Enter** recentres and starts Try. Wait for Practice. Hold the left mouse button for drags. **R** replaces the active station with a clean instance. Visiting another station also clears the previous attempt.
-- During Play choose **Tools > Kitawolf > Inspect active station** and open the PlayMaker editor. Repeat after changing stations or resetting because the selected instance changes. To keep an edit, open its prefab outside Play Mode.
-- Desktop uses synthetic Input System devices. The point represents the controller. The camera stands at 1.65 m and steps back to frame the props. The play area ends at an 8.45 m radius. The sea, islands, seats and perimeter are scenery.
+- Walk with **WASD** and hold the right mouse button to look around as you drag. **E** faces the nearest exercise. Press **1–8** or click a tab to go straight to a station.
+- Press **Space** to watch, **Enter** to face the station and try it yourself, or **R** to start afresh. Changing stations clears your last attempt too.
+- To see the FSM at work, choose **Tools > Kitawolf > Inspect active station** during Play and open the PlayMaker editor. Select it again after starting a new attempt, resetting or moving to another station. Each time you get a fresh copy. To keep a change, edit the prefab with Play stopped.
 
-## Follow the events
+The dot on screen shows where your simulated controller is. On desktop the Input System supplies the virtual devices. Your view is 1.65 m high and the camera steps back so you can see the props. You can walk up to 8.45 m from the centre. The seats, sea and islands are scenery.
 
-| Station | Try it | Inside the graph |
-| --- | --- | --- |
-| 1 Signal | Press T twice with a pause. | XROnTrackingChanged sends LOST to Paused, then FOUND to Success. |
-| 2 Stroke | Pull left and swing back to the right. | XRWatchSwingPhases stays in Practice through the reversal. FOLLOW THROUGH finishes it. XROnSwing supplies a speed reading. |
-| 3 Paddle | Drag horizontally through the ball at screen centre. | XRToolContact sends HIT. Relative velocity shapes the arc. XRSendHapticPulse has zero amplitude for the unavailable path. |
-| 4 Bowling | Swing down and up. Try a sideways swipe and a gutter ball too. | XRWatchSwingPhases sends RELEASE. Rolling uses measured forward speed, direction and spin. A tipped pin sends HIT. A drop or timeout sends MISS. |
-| 5 Air ink | Draw for 1.5 seconds. Finish near your starting point to hit the disc. | XRMotionPath records and replays. Check rejects tiny traces. Cast aims a fantasy ember from the loop's closing error. An open trace can miss. |
-| 6 Clap | Hold C. | XRPairedGesture watches two inward motions and sends CLAP to lift the gate. |
-| 7 Echo | Draw one loop and immediately repeat it at the same pace. Try reversing the second loop. | XRMotionPath compares the second trace with the first. Check accepts a first path longer than 32 cm and an RMS error below 16.5 cm. This compares two performances of your own pattern. |
-| 8 Row | Hold C to draw both oars back. | XRPairedGesture watches two backward motions. PULL moves the model boat one stroke. Reset to try again. |
+## What would you like to make?
 
-**Try editing Echo.** Open Echo.prefab. Follow PRACTICE into Practice, then DRAWN into Repeat. Both actions share the same path string. Set both durations to 2 seconds and save. Try a slower drawing in manual mode. The guide and progress display assume the original 1.5 seconds.
+| Try this | What to look for in PlayMaker |
+| --- | --- |
+| [1 Signal](Walkthroughs/01.md) · Pause a game when tracking drops | `XROnTrackingChanged` sends `LOST` to enter Paused and `FOUND` to reach Success. |
+| [2 Stroke](Walkthroughs/02.md) · Recognise a tennis swing | `XRWatchSwingPhases` waits for the change of direction and the finish. `FOLLOW THROUGH` ends the stroke. `XROnSwing` gives you the speed. |
+| [3 Paddle](Walkthroughs/03.md) · Hit a ball | `XRToolContact` sends `HIT`. Relative velocity changes the arc. I set `XRSendHapticPulse` to zero amplitude so you can see what happens when a pulse isn't available. |
+| [4 Bowling](Walkthroughs/04.md) · Knock over a pin | `XRWatchSwingPhases` sends `RELEASE`. Rolling uses forward speed, direction and spin. Tip a pin for `HIT`. Drop the ball or run out of time and you'll get `MISS`. |
+| [5 Air ink](Walkthroughs/05.md) · Draw a spell | `XRMotionPath` records and replays your drawing. Check rejects tiny marks. Cast aims the ember using the gap between the ends of your loop. |
+| [6 Clap](Walkthroughs/06.md) · Lift a gate | `XRPairedGesture` looks for both hands moving inwards and sends `CLAP`. |
+| [7 Echo](Walkthroughs/07.md) · Copy your own drawing | `XRMotionPath` compares your two attempts. Check needs a first path longer than 32 cm and a root mean square error below 16.5 cm. |
+| [8 Row](Walkthroughs/08.md) · Move a boat | `XRPairedGesture` watches for both hands moving back. `PULL` moves the boat one stroke. Reset to row again. |
 
-The separate Controller readings FSM provides XRGetControllerStatus, XRGetControllerPose and XRGetControllerMotion. [Plan.cs](Shared/Editor/Plan.cs) defines the graphs. [Studio.cs](Shared/Editor/Studio.cs) models the court and props. [TrainingYard.cs](Shared/TrainingYard.cs) supplies input, camera, visual feedback and the rules for Check, Cast and Rolling. These helper rules send events into PlayMaker. Bowling uses a 12 m run, a 22 cm ball with a rigidbody and ten colliding pins. The minimum launch speed assists slow swings. The paddle arc, spell, gate and skiff use illustrative animation.
+**Fancy a small change?** Stop Play and open `Echo.prefab`. Follow `PRACTICE` into Practice, then `DRAWN` into Repeat. Both actions use the same path string. Set both durations to 2 seconds and save. Try drawing more slowly in manual mode. The guide and progress display still assume 1.5 seconds, so put both values back when you're done.
+
+## Where the rest of the game lives
+
+The [Controller readings FSM](Walkthroughs/README.md#follow-the-shared-reader) runs alongside the stations. [Plan.cs](Shared/Editor/Plan.cs) builds the graphs and [Studio.cs](Shared/Editor/Studio.cs) makes the court and props. [TrainingYard.cs](Shared/TrainingYard.cs) handles input, the camera and what you see when you play. It also sends events back to PlayMaker from Check, Cast and Rolling.
+
+Bowling has a 12 m run, a 22 cm ball with a Rigidbody and ten pins that can knock each other over. A minimum launch speed helps with slow swings. The paddle shot, spell, gate and boat use simple animations.
 
 ## Make the courtyard your own
 
-The garden is generated locally. [Garden.cs](Shared/Editor/Garden.cs) plants the eight beds from a fixed seed. Change the seed for a new arrangement or adjust the colours in `Plant`. Rebuild after moving a column or tree in the generator. The paving receives a soft 512 × 512 shadow mask from the fixed scenery, so moving those meshes by hand in the scene leaves the old shadow in place. Moving props use separate contact shadows.
+Try changing the seed in [Garden.cs](Shared/Editor/Garden.cs) to rearrange the eight beds, or pick different colours in `Plant`. Keep the beds separate so Unity can skip the ones out of view. If you move a column or tree, change it in the generator and rebuild. Moving it by hand leaves its shadow behind on the paving. The garden stores those shadows in a 512 × 512 mask. Moving props have their own contact shadows.
 
-The stone, wood, cloud and water shaders share a small generated texture. The leaves sway in the vertex shader. Disable the **Pollen** parent if you prefer a still foreground, or reduce the wave amplitude in [YardFinish.shader](Shared/YardFinish.shader) to reduce sway. Keep the eight beds separate for view culling. The sky, sunlight and water are stylised and do not require a lighting bake, a volume or a particle package.
+For a quieter garden, switch off the **Pollen** parent or turn down the wave amplitude in [YardFinish.shader](Shared/YardFinish.shader) to reduce the movement of the leaves. The stone, wood, clouds and water share a small generated texture. You don't need to bake the lighting, set up a volume or install a particle package.
 
 ## Experimental live OpenXR
 
-In a separate XR-enabled project, configure XR Plug-in Management for the active platform, enable OpenXR on startup and add the interaction profile for your two controllers. Resolve Unity's OpenXR project validation items. With Play stopped, enable **Live Open XR** on Motion Yard. The XR loader must be running with a tracked HMD, floor origin and two tracked controllers. Live mode creates no synthetic controllers. Desktop mode refuses detected XR devices. Switch modes outside Play.
+Use a separate XR project. In XR Plug-in Management, enable OpenXR for your platform, initialise XR at startup and add the interaction profile for your controllers. Work through Unity's OpenXR validation list. Stop Play and tick **Live Open XR** on Motion Yard. You'll need a running XR loader, floor tracking, a tracked headset and two tracked controllers. Live mode won't add desktop controllers. Desktop mode stops if it detects XR devices.
 
-The tracking origin maps the HMD's centre eye and tracked hands into the court. Start facing tracking-space forward near your calibrated centre. Use the right or left primary face button to teleport to the next or previous station. Right trigger starts an attempt, left trigger resets. Buttons require the corresponding primaryButton and triggerPressed controls. There is no continuous stick movement. Face the marked direction after each instantaneous teleport. Read the station tablet and move gently. For Paddle the contact centre sits at 1.23 m high and 54 cm forward in tracking space. For Row pull both hands back, for Clap bring them inward without hitting the controllers together. Signal responds to real tracking changes. Do not intentionally obscure tracking or step outside a guardian boundary.
+Start near your calibrated centre facing forward. The tracking origin places your headset's centre eye and both hands in the courtyard. Press the right primary face button to jump to the next station or the left one to go back. Face the marked direction when you arrive. There's no continuous stick movement. The right trigger starts an attempt and the left resets it. Your controllers need `primaryButton` and `triggerPressed`.
 
-Use a clear physical play space and the platform's boundary system. Virtual geometry cannot protect against real obstacles. The sample does not enforce physical room boundaries or provide a comfort certification. Stop if uncomfortable.
+Read the tablet and take it slowly. At Paddle, aim 1.23 m above the floor and 54 cm forward in tracking space. Pull both hands back to row. For Clap, bring your hands towards each other and stop well before the controllers touch. Signal responds to tracking changes. Don't cover your controllers or leave your boundary to force a tracking loss.
+
+Clear your play space and use your headset's boundary system. The courtyard can't stop you walking into something in your room. Stop if you feel uncomfortable.
 
 ## Verification
 
 We tested on Windows in Unity 6000.7.1f1 with PlayMaker 1.9.12f1 (built-in renderer) and PlayMaker 2.0.4f1 (URP), Input System 6.7.0, XR Plug-in Management 6.0.0 and OpenXR 1.19.1.
 
-- **Desktop synthetic input.** In each editor all eight guided exercises and eight automated keyboard/mouse attempts reached Success. All 16 resets returned to Ready with an empty trace. The inspection menu selected the right object at all eight stations. Walking, free-look and nearest-station selection worked. The offline suites passed 82 PM1 and 90 PM2 assertions using API doubles.
+- **Desktop synthetic input.** In both editors, all eight guides and all eight automated keyboard and mouse attempts reached Success. All 16 resets returned to Ready with an empty trace. The inspection menu selected the right object at all eight stations. Walking, free-look and nearest-station selection worked. The offline suites passed 82 PM1 and 90 PM2 assertions using API doubles.
 - **Meta XR Simulator v210.0.0.** Unity used the simulator as its OpenXR runtime with a simulated Quest 3 headset and two tracked Touch Plus controllers. All eight stations rendered and entered Practice in both editions during a diagnostic tour that selected stations and started attempts automatically. The runtime supplied the tracked poses. Empty paths were rejected at Air ink and Echo. Separate simulator trigger input started Practice at Bowling and Signal in PM2 and Row in PM1.
-- **Limits.** The tour checked state entry. It did not prove all gestures or controller-driven travel. Fast swings, contact, successful drawings, coordinated two-hand gestures, tracking recovery, walking, full turns and face-button teleport remain unconfirmed in the simulator. Physical Quest tracking, comfort, haptics, Android builds and on-device performance have not been verified.
+- **Limits.** The tour got as far as Practice at each station. Fast swings, contact, successful drawings, coordinated two-hand gestures, tracking recovery, walking, full turns and face-button teleport remain unconfirmed in the simulator. Physical Quest tracking, comfort, haptics, Android builds and on-device performance have not been verified.
 
-[Try the simulator](Walkthroughs/README.md#try-the-meta-simulator) or [report your headset results](https://github.com/HendrikZA/general-playmaker/issues). Please include your device, runtime, Unity and PlayMaker versions, the station and what happened.
+[Try the simulator](Walkthroughs/README.md#try-the-meta-simulator) or [report your headset results](https://github.com/HendrikZA/general-playmaker/issues). If you give it a go, I'd love to hear how you got on. Please tell me which station you tried, what happened and which device, runtime, Unity and PlayMaker versions you used.
 
 The original sample code, guides and media use the [XR packs' MIT terms](../../playmaker2-xr/LICENSE). Unity and PlayMaker are separate products and are not distributed here.

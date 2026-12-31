@@ -1,6 +1,6 @@
 # Kitawolf PlayMaker 1 XR Actions
 
-**Unity-tested preview for PlayMaker 1.** Use ten actions to read controller state, pose and motion, react to swings and tracking changes, or request haptics. Tests used synthetic controller input in Unity Play Mode. [Motion Yard](../Samples/MotionYard/README.md#verification) also ran in Meta XR Simulator with limited controller checks. Physical Quest tracking, Android builds and vibration remain unverified.
+**Unity-tested preview for PlayMaker 1.** Use ten actions to read controller state, pose and motion, react to swings and tracking changes, or request haptics. Tests used synthetic controller input in Unity Play Mode. You can try these actions in [Motion Yard](../Samples/MotionYard/README.md). We've checked a few controller inputs in Meta XR Simulator. We haven't tested physical tracking, vibration or Android builds yet.
 
 ## Compatibility targets
 
